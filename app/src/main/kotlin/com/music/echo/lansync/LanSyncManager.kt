@@ -42,7 +42,7 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import kotlin.random.Random
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -210,6 +210,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
   val syncLogs: StateFlow<List<String>> = _syncLogs.asStateFlow()
 
   private var pairingJob: Job? = null
+  private val pairFailures = AtomicInteger(0)
 
   private val _peers = MutableStateFlow<List<LanPeer>>(emptyList())
   val peers: StateFlow<List<LanPeer>> = _peers.asStateFlow()
@@ -565,13 +566,25 @@ class LanSyncManager private constructor(private val appContext: Context) {
     }
   }
 
+  /** The pair token, for the paired peer only: nobody else should ever receive it. */
+  private fun bearerFor(peer: LanPeer): String? =
+    if (peer.id == _pairedPeerId.value) {
+      prefs.getString(KEY_PAIR_TOKEN, null)?.takeIf { it.isNotEmpty() }
+    } else {
+      null
+    }
+
+  private fun Request.Builder.bearer(token: String?): Request.Builder =
+    if (token == null) this else header("Authorization", "Bearer $token")
+
   private fun executeGetWithFallback(peer: LanPeer, path: String): String? {
     val urls =
       if (peer.host == "127.0.0.1") listOf("${peer.baseUrl}$path")
       else listOf("${peer.baseUrl}$path", "http://127.0.0.1:${peer.port}$path")
+    val token = bearerFor(peer)
     for (url in urls) {
       try {
-        val req = Request.Builder().url(url).get().build()
+        val req = Request.Builder().url(url).bearer(token).get().build()
         httpClient.newCall(req).execute().use { resp ->
           if (resp.isSuccessful) return resp.body.string()
         }
@@ -580,14 +593,20 @@ class LanSyncManager private constructor(private val appContext: Context) {
     return null
   }
 
-  private fun executePostWithFallback(peer: LanPeer, path: String, jsonBody: String): String? {
+  private fun executePostWithFallback(
+    peer: LanPeer,
+    path: String,
+    jsonBody: String,
+    token: String? = bearerFor(peer),
+  ): String? {
     val urls =
       if (peer.host == "127.0.0.1") listOf("${peer.baseUrl}$path")
       else listOf("${peer.baseUrl}$path", "http://127.0.0.1:${peer.port}$path")
     var lastError: Exception? = null
     for (url in urls) {
       try {
-        val req = Request.Builder().url(url).post(jsonBody.toRequestBody(JSON_MEDIA)).build()
+        val req =
+          Request.Builder().url(url).bearer(token).post(jsonBody.toRequestBody(JSON_MEDIA)).build()
         httpClient.newCall(req).execute().use { resp ->
           if (resp.isSuccessful) return resp.body.string()
         }
@@ -811,11 +830,14 @@ class LanSyncManager private constructor(private val appContext: Context) {
         val method = parts[0]
         val path = parts[1].substringBefore("?")
         var contentLength = 0
+        var authorization: String? = null
         while (true) {
           val header = readLine(input) ?: break
           if (header.isEmpty()) break
           if (header.startsWith("Content-Length:", ignoreCase = true)) {
             contentLength = header.substringAfter(":").trim().toIntOrNull() ?: 0
+          } else if (header.startsWith("Authorization:", ignoreCase = true)) {
+            authorization = header.substringAfter(":").trim()
           }
         }
         val bodyBytes =
@@ -832,6 +854,15 @@ class LanSyncManager private constructor(private val appContext: Context) {
             ByteArray(0)
           }
         val bodyStr = String(bodyBytes, StandardCharsets.UTF_8)
+
+        // Checked after the body is read so the client sees the 401 instead of a reset.
+        if (
+          !LanAuth.isPublic(path) &&
+            !LanAuth.authorized(authorization, prefs.getString(KEY_PAIR_TOKEN, null))
+        ) {
+          writeHttpResponse(sock, 401, "Unauthorized", """{"error":"unauthorized"}""")
+          return
+        }
 
         val responseJson: String =
           when {
@@ -1236,7 +1267,8 @@ class LanSyncManager private constructor(private val appContext: Context) {
     pairingJob?.cancel()
     pairingJob = scope.launch {
       while (isActive && _pairedPeerId.value != peer.id) {
-        val code = Random.nextInt(100_000, 1_000_000).toString()
+        val code = LanAuth.newPairCode()
+        pairFailures.set(0)
         val expiresAt = System.currentTimeMillis() + 60_000L
         _pairingSession.value =
           PairingSession(peer = peer, code = code, expiresAtMs = expiresAt, secondsLeft = 60)
@@ -1250,7 +1282,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
             put("expiresAtMs", expiresAt)
           }
         try {
-          executePostWithFallback(peer, "/v1/pair/start", payload.toString())
+          executePostWithFallback(peer, "/v1/pair/start", payload.toString(), token = null)
         } catch (e: Exception) {
           _statusMessage.value = "Could not reach ${peer.name}: ${e.message}"
         }
@@ -1290,7 +1322,13 @@ class LanSyncManager private constructor(private val appContext: Context) {
             put("deviceName", deviceName)
             put("code", trimmed)
           }
-        val body = executePostWithFallback(req.peer, "/v1/pair/verify", payload.toString())
+        val body =
+          executePostWithFallback(
+            req.peer,
+            "/v1/pair/verify",
+            payload.toString(),
+            token = null,
+          )
         val resp = if (body != null) JSONObject(body) else null
         if (resp?.optBoolean("ok", false) == true) {
           val token = resp.optString("pairToken")
@@ -1304,6 +1342,9 @@ class LanSyncManager private constructor(private val appContext: Context) {
           _incomingPairRequest.value = null
           _statusMessage.value = "Paired with ${req.peer.name}"
           appendSyncLog("Paired with ${req.peer.name}")
+          // The device that submitted the code syncs first: it already holds the token, while
+          // the peer's own sync would race this write and be refused.
+          forceSyncNow(req.peer)
         } else {
           val err =
             resp?.optString("error")?.takeIf { it.isNotBlank() } ?: "Invalid or expired code"
@@ -1317,6 +1358,8 @@ class LanSyncManager private constructor(private val appContext: Context) {
 
   fun unpair(peer: LanPeer?) {
     val target = peer ?: _peers.value.firstOrNull { it.id == _pairedPeerId.value }
+    // The peer only honors the request with the token, which clearing forgets.
+    val token = target?.let { bearerFor(it) }
     clearPairingStorage("Unpaired")
     if (target != null) {
       scope.launch {
@@ -1325,6 +1368,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
             target,
             "/v1/pair/unpair",
             JSONObject().put("deviceId", deviceId).toString(),
+            token,
           )
         } catch (_: Exception) {}
       }
@@ -1353,6 +1397,13 @@ class LanSyncManager private constructor(private val appContext: Context) {
         .put("error", "Code expired. Check your phone for the new code.")
     }
     if (code.trim() != session.code) {
+      // A 6-digit code is guessable from the LAN, so burn it after a few misses.
+      if (pairFailures.incrementAndGet() >= LanAuth.MAX_PAIR_ATTEMPTS) {
+        cancelPairing()
+        return JSONObject()
+          .put("ok", false)
+          .put("error", "Too many incorrect codes. Start pairing again.")
+      }
       return JSONObject().put("ok", false).put("error", "Incorrect 6-digit code.")
     }
     val token = UUID.randomUUID().toString().replace("-", "")
