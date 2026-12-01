@@ -184,6 +184,7 @@ discord/        Discord Rich Presence integration
 echomusic/      Core app-level classes (Application class, core initializers)
 eq/             Equalizer
 extensions/     Kotlin extension functions
+lansync/        Echo Connect: LAN pairing, sync and remote control with Echo Music Desktop
 listentogether/ "Listen Together" synced group listening feature
 localmedia/     Local on-device media file playback
 lyrics/         Lyrics orchestration (aggregates the lyrics provider modules)
@@ -395,3 +396,12 @@ Spotify authentication is adapted from Vivi Music (`com.music.spotify`):
 - **WebView Login:** Rendered full-screen via `SpotifyLoginScreen.kt` (route `settings/spotify_login`). Uses an Android mobile Chrome User-Agent (`Linux; Android 14; SM-S921U...`) to avoid Google OAuth `disallowed_useragent` blocks and bot challenges. Navigation allows normal redirects (`return false`), extracting `sp_dc` and `sp_key` cookies directly from `CookieManager.getCookie("https://open.spotify.com")` on navigation events.
 - **Token Acquisition & Nuance Fallback:** `SpotifyAuth.kt` generates TOTP tokens using a hardcoded `DEFAULT_NUANCE` (v=61) and in-memory `cachedNuance`, avoiding blocking calls to GitHub during normal authentication. When an anonymous token is received, it executes a single retry with `forceRefreshNuance = true` via the GitHub Gist API. Server time offset is cached (`serverTimeOffsetSec`) with fallback to local epoch time (`System.currentTimeMillis() / 1000`).
 - **Session Management:** `SpotifySessionManager.kt` and `SpotifyImportRepository.kt` manage token caching, 60s expiration grace periods, and distinguish 401 unauthenticated errors (clears session and prompts re-login) from network failures (preserves cached session). All legacy DataStore keys (`SpotifySpDcKey`, `SpotifyAccessTokenKey`, etc.) are preserved.
+
+## Echo Connect (LAN sync) authentication
+
+`lansync/LanSyncManager.kt` runs a tiny HTTP/1.1 server (port 45870) and talks to Echo Music Desktop (port 45871, repo `EchoDesktop`) over the LAN. The contract is shared with Desktop (`docs/ECHO_CONNECT.md` there); change both sides together.
+- **Pairing is the only open surface:** `/v1/pair/start` and `/v1/pair/verify`. Every other route (`/v1/state`, `/control`, `/handoff`, `/episodes/sync`, `/sync`, `/pair/unpair`) needs `Authorization: Bearer <pairToken>` and answers 401 otherwise, including while unpaired. The check lives in `LanAuth.kt` (constant-time compare, `isPublic`, `MAX_PAIR_ATTEMPTS`, `SecureRandom` code).
+- **The pair token is sent only to the paired peer** (`bearerFor`), never on the pair routes. `unpair()` captures it before clearing storage because the unpair request needs it.
+- **The 6-digit code is discarded after 5 wrong attempts** (`pairFailures`).
+- **The device that submits the code runs the first `/v1/sync`:** the host only hands over the token in the verify reply, so the host's own sync would race the token being stored.
+- Traffic is still plain HTTP on the LAN; TLS is not implemented.
