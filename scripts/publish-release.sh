@@ -14,6 +14,12 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "publish-release: $*" >&2; exit 1; }
 
+# apksigner is a shell script that needs Java; release-local.sh sets this only for its own process.
+if [ -z "${JAVA_HOME:-}" ] && command -v brew >/dev/null; then
+  JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+fi
+export JAVA_HOME
+
 version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts | head -1)"
 tag="v$version"
 repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
@@ -35,7 +41,8 @@ scripts/release-local.sh
 apk="app/build/outputs/apk/universalGms/release/app-universal-gms-release.apk"
 sha="$(shasum -a 256 "$apk" | cut -d' ' -f1)"
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-cert="$("$sdk"/build-tools/*/apksigner verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+apksigner="$(ls "$sdk"/build-tools/*/apksigner | tail -1)"
+cert="$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
 tmp="$(mktemp -d)"
 printf '%s  %s\n' "$sha" "$(basename "$apk")" > "$tmp/$(basename "$apk").sha256"
 notes="SHA-256 of $(basename "$apk"): \`$sha\`
