@@ -23,8 +23,12 @@ class UpdateSourceTest {
       UpdateSource.changelogUrl("v1.2.3", repo),
     )
     assertEquals(
-      "https://github.com/someone/Echo-Music/releases/download/v1.2.3/echomusic.apk",
+      "https://github.com/someone/Echo-Music/releases/download/v1.2.3/app-universal-gms-release.apk",
       UpdateSource.apkUrl("v1.2.3", repo),
+    )
+    assertEquals(
+      "https://github.com/someone/Echo-Music/releases/latest",
+      UpdateSource.latestReleasePage(repo),
     )
   }
 

@@ -19,6 +19,13 @@ internal object UpdateSource {
   fun changelogUrl(tag: String, repo: String = BuildConfig.UPDATE_REPO) =
     "https://github.com/$repo/releases/download/$tag/changelog.json"
 
+  /** The release page; GitHub redirects it to `.../releases/tag/<latest tag>`, with no API limit. */
+  fun latestReleasePage(repo: String = BuildConfig.UPDATE_REPO) =
+    "https://github.com/$repo/releases/latest"
+
+  /** The asset `scripts/release-local.sh` builds and `scripts/publish-release.sh` uploads. */
+  const val APK_ASSET = "app-universal-gms-release.apk"
+
   fun apkUrl(tag: String, repo: String = BuildConfig.UPDATE_REPO) =
-    "https://github.com/$repo/releases/download/$tag/echomusic.apk"
+    "https://github.com/$repo/releases/download/$tag/$APK_ASSET"
 }

@@ -36,7 +36,8 @@
     "Library: the shortcut pills scroll in one row so your playlists start higher, the empty state explains how to add one, and the Home carousel is shorter with a stronger title scrim",
     "Search: genre tiles share one theme tint instead of a rainbow; the top bar no longer pulses a ring around the settings gear",
     "Accessibility: back, close, search, overflow, previous/next and history buttons now have names for screen readers",
-    "Updates: the Update button in the update-available popup and the update notification now open the in-app updater instead of the GitHub releases page"
+    "Updates: the Update button in the update-available popup and the update notification now open the in-app updater instead of the GitHub releases page",
+    "Updates: Check for updates no longer fails when GitHub's API is rate limited; it falls back to the release page and shows the real reason when a check does fail"
   ],
   "contributors": [
     "PurveshShinde"

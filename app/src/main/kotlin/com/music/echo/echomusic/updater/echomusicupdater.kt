@@ -91,6 +91,7 @@ import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
 import echo.music.iad1tya.ui.utils.safeOpenUri
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -214,7 +215,11 @@ fun UpdateScreen(navController: NavHostController) {
             }
         },
         onError = {
-          status = EchoUpdateStatus.Error(context.getString(R.string.cant_check_updates))
+          status =
+            EchoUpdateStatus.Error(
+              context.getString(R.string.cant_check_updates) +
+                (lastUpdateCheckError?.let { "\n($it)" } ?: ""),
+            )
         },
       )
     }
@@ -653,6 +658,109 @@ fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
   return false
 }
 
+/** Why the last [checkForUpdate] failed, shown on the update screen instead of a bare "can't check". */
+@Volatile var lastUpdateCheckError: String? = null
+
+private class LatestRelease(
+  val tag: String,
+  val publishedAt: String?,
+  val body: String?,
+  val apkUrl: String,
+  val apkBytes: Long,
+)
+
+private const val HTTP_TIMEOUT_MS = 15_000
+
+private fun githubConnection(url: String, followRedirects: Boolean = true): HttpURLConnection =
+  (URL(url).openConnection() as HttpURLConnection).apply {
+    connectTimeout = HTTP_TIMEOUT_MS
+    readTimeout = HTTP_TIMEOUT_MS
+    instanceFollowRedirects = followRedirects
+    setRequestProperty("User-Agent", "EchoMusic/${BuildConfig.VERSION_NAME}")
+  }
+
+/** Fails with a readable reason (HTTP code, rate limit) instead of an opaque IOException. */
+private fun httpGetText(url: String): String {
+  val connection = githubConnection(url)
+  try {
+    val code = connection.responseCode
+    if (code !in 200..299) {
+      val hint = if (code == 403 || code == 429) " (GitHub rate limit?)" else ""
+      throw java.io.IOException("HTTP $code$hint")
+    }
+    return connection.inputStream.bufferedReader().use { it.readText() }
+  } finally {
+    connection.disconnect()
+  }
+}
+
+private fun latestFromApi(): LatestRelease {
+  val release = JSONObject(httpGetText(UpdateSource.latestReleaseApi()))
+  val assets = release.getJSONArray("assets")
+  var apkUrl = ""
+  var apkBytes = 0L
+  for (j in 0 until assets.length()) {
+    val asset = assets.getJSONObject(j)
+    val name = asset.getString("name")
+    if (name.endsWith(".apk", ignoreCase = true) && !name.lowercase().contains("debug")) {
+      apkBytes = asset.getLong("size")
+      apkUrl = asset.getString("browser_download_url")
+      break
+    }
+  }
+  return LatestRelease(
+    tag = release.getString("tag_name"),
+    publishedAt = release.optString("published_at").takeIf { it.isNotEmpty() },
+    body = release.optString("body").takeIf { it.isNotEmpty() },
+    apkUrl = apkUrl,
+    apkBytes = apkBytes,
+  )
+}
+
+/**
+ * Same answer without api.github.com: the release page redirects to the latest tag, and the APK
+ * and changelog.json live at fixed download URLs. The API allows 60 calls an hour per IP, which a
+ * shared mobile-data address can use up, so this is the fallback.
+ */
+private fun latestFromRedirect(): LatestRelease {
+  val page = githubConnection(UpdateSource.latestReleasePage(), followRedirects = false)
+  val tag =
+    try {
+      val code = page.responseCode
+      val location =
+        page.getHeaderField("Location")
+          ?: throw java.io.IOException("HTTP $code from the releases page")
+      java.net.URLDecoder.decode(location.substringAfterLast("/releases/tag/", ""), "UTF-8")
+        .ifBlank { throw java.io.IOException("No release found") }
+    } finally {
+      page.disconnect()
+    }
+  val apkUrl = UpdateSource.apkUrl(tag)
+  val bytes =
+    runCatching {
+        val head = githubConnection(apkUrl).apply { requestMethod = "HEAD" }
+        try {
+          head.contentLengthLong.coerceAtLeast(0L)
+        } finally {
+          head.disconnect()
+        }
+      }
+      .getOrDefault(0L)
+  return LatestRelease(tag, publishedAt = null, body = null, apkUrl = apkUrl, apkBytes = bytes)
+}
+
+private fun fetchLatestRelease(): LatestRelease =
+  try {
+    latestFromApi()
+  } catch (apiError: Exception) {
+    Log.w("UpdateCheck", "GitHub API failed (${apiError.message}); using the release page")
+    try {
+      latestFromRedirect()
+    } catch (pageError: Exception) {
+      throw java.io.IOException("${apiError.message}; ${pageError.message}", pageError)
+    }
+  }
+
 suspend fun checkForUpdate(
   context: Context,
   onSuccess:
@@ -670,28 +778,19 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL(UpdateSource.latestReleaseApi())
-      val json = url.openStream().bufferedReader().use { it.readText() }
-      val targetRelease = JSONObject(json)
+      val latest = fetchLatestRelease()
+      lastUpdateCheckError = null
 
       val currentVersion = BuildConfig.VERSION_NAME
-      val targetTagName = targetRelease.getString("tag_name")
       val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-      val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-      val shouldShow = currentClean != targetClean
+      val targetClean = latest.tag.removePrefix("b").removePrefix("v").trim()
 
-      if (shouldShow) {
-        val tagWithPrefix = targetRelease.getString("tag_name")
-        val displayTag = tagWithPrefix
-
+      if (currentClean != targetClean && latest.apkUrl.isNotEmpty()) {
         val changelogList = mutableListOf<ChangelogSection>()
         var description: String? = null
         var imageUrl: String? = null
         try {
-          val changelogUrl =
-            URL(UpdateSource.changelogUrl(tagWithPrefix))
-          val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
-          val changelogData = JSONObject(changelogJson)
+          val changelogData = JSONObject(httpGetText(UpdateSource.changelogUrl(latest.tag)))
 
           description = changelogData.optString("description").takeIf { it.isNotEmpty() }
           imageUrl = changelogData.optString("image").takeIf { it.isNotEmpty() }
@@ -708,8 +807,7 @@ suspend fun checkForUpdate(
             changelogList.add(ChangelogSection(title, itemsList))
           }
         } catch (e: Exception) {
-          var body =
-            targetRelease.optString("body", context.getString(R.string.no_changelog_available))
+          var body = latest.body ?: context.getString(R.string.no_changelog_available)
 
           val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
           val match = imageRegex.find(body)
@@ -722,47 +820,29 @@ suspend fun checkForUpdate(
           changelogList.addAll(parsedSections)
         }
 
-        val publishedAt = targetRelease.getString("published_at")
-        val formattedReleaseDate = formatGitHubDate(publishedAt)
-        val assets = targetRelease.getJSONArray("assets")
-
-        var apkSizeInMB = ""
-        var apkDownloadUrl = ""
-        for (j in 0 until assets.length()) {
-          val asset = assets.getJSONObject(j)
-          val assetName = asset.getString("name")
-          if (
-            assetName.endsWith(".apk", ignoreCase = true) &&
-              !assetName.lowercase().contains("debug")
-          ) {
-            val apkSizeInBytes = asset.getLong("size")
-            apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
-            apkDownloadUrl = asset.getString("browser_download_url")
-            break
-          }
+        val sizeInMB =
+          if (latest.apkBytes > 0) String.format("%.1f", latest.apkBytes / (1024.0 * 1024.0)) else ""
+        val date = latest.publishedAt?.let { formatGitHubDate(it) }.orEmpty()
+        withContext(Dispatchers.Main) {
+          onSuccess(
+            latest.tag,
+            true,
+            changelogList,
+            sizeInMB,
+            date,
+            description,
+            imageUrl,
+            latest.apkUrl,
+          )
         }
-
-        if (apkDownloadUrl.isNotEmpty()) {
-          withContext(Dispatchers.Main) {
-            onSuccess(
-              displayTag,
-              true,
-              changelogList,
-              apkSizeInMB,
-              formattedReleaseDate,
-              description,
-              imageUrl,
-              apkDownloadUrl,
-            )
-          }
-          return@withContext
-        }
+        return@withContext
       }
 
       withContext(Dispatchers.Main) {
         onSuccess(currentVersion, false, emptyList(), "", "", null, null, null)
       }
     } catch (e: Exception) {
+      lastUpdateCheckError = e.message ?: e.javaClass.simpleName
       Log.e("UpdateCheck", "Error checking for updates: ${e.message}", e)
       withContext(Dispatchers.Main) { onError() }
     }
