@@ -1,5 +1,6 @@
 package echo.music.iad1tya.echomusic.commitscreen
 
+import echo.music.iad1tya.BuildConfig
 import android.util.Log
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.foundation.background
@@ -100,7 +101,7 @@ fun CommitScreen(navController: NavController, scrollBehavior: TopAppBarScrollBe
       try {
         val url =
           URL(
-            "https://api.github.com/repos/EchoMusicApp/Echo-Music/commits?branch=main&per_page=50",
+            "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/commits?branch=main&per_page=50",
           )
         val json = url.openStream().bufferedReader().use { it.readText() }
         val array = JSONArray(json)

@@ -101,7 +101,7 @@ fun SettingDialoge(
           )
           DesktopReleaseBannerCard(
             onClick = {
-              uriHandler.openUri("https://desktop.echomusic.fun/")
+              uriHandler.openUri("https://github.com/Himanshujk/EchoDesktop/releases/latest")
               onDismissRequest()
             },
             onDismiss = { onDismissDesktopBannerChange(true) },
