@@ -52,12 +52,9 @@
     <string name="settings_check_updates_title">আপডেট পরীক্ষা করুন</string>
     <string name="later">পরে</string>
     <string name="echo_music_title">Echo Music</string>
-    <string name="developer_section">ডেভেলপার</string>
     <string name="collaborator_section">সহযোগী</string>
     <string name="app_info_section">অ্যাপ সম্পর্কিত তথ্য</string>
     <string name="community_section">কমিউনিটি</string>
-    <string name="developer_name">echoDH P ASHOKAN</string>
-    <string name="app_developer">প্রধান ডেভেলপার</string>
     <string name="website">ওয়েবসাইট</string>
     <string name="collaborator_tboyke">T-Boyke</string>
     <string name="collaborator_role">সহযোগী</string>
@@ -68,7 +65,6 @@
     <string name="see_community_heroes">আমাদের কমিউনিটি হিরোদের দেখুন</string>
     <string name="report_issue_title_about">সমস্যা রিপোর্ট করুন</string>
     <string name="bugs_feedback">বাগ ও মতামত</string>
-    <string name="donate">অনুদান দিন</string>
     <string name="support_development">উন্নয়নে সহায়তা করুন</string>
     <string name="beta_updates">বেটা আপডেটসমূহ</string>
     <string name="beta_updates_subtitle">আপনি যদি বেটা আপডেট গ্রহণ করতে চান তবে এটি সক্রিয় করুন (যেমন b5.0.1)</string>

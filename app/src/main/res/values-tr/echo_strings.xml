@@ -786,8 +786,6 @@
     <string name="changelog_section">Değişiklik Günlüğü</string>
     <string name="version_code">Sürüm kodu</string>
     <string name="namespace">Ad alanı</string>
-    <string name="telegram_channel">Telegram</string>
-    <string name="join_telegram">Telegram kanalımıza katılın</string>
     <string name="commits_title">Commit\'ler</string>
     <string name="error_loading_commits">Bana para ödemediğiniz için mi commit\'ler yüklenemedi ?</string>
     <string name="commits">Commit\'ler</string>

@@ -870,7 +870,6 @@
     <string name="changelog_section">لیست تغییرات</string>
     <string name="version_code">کد نسخه</string>
     <string name="namespace">فضای نام (Namespace)</string>
-    <string name="telegram_channel">تلگرام</string>
 
     <!-- Onboarding -->
     <string name="welcome_to">خوش آمدید به</string>
@@ -908,7 +907,6 @@
     <string name="feat_github_title">گیت‌هاب</string>
     <string name="feat_github_desc">پروژه متن‌باز</string>
 
-    <string name="join_telegram">به کانال تلگرام ما بپیوندید</string>
     <string name="welcome_update_check">همیشه</string>
     <string name="welcome_update_status">به‌روز باشید</string>
     <string name="welcome_update_intro">اطمینان از اینکه آخرین قابلیت‌ها و بهبودهای امنیتی را در اختیار دارید.</string>

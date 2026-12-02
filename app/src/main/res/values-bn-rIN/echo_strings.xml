@@ -860,7 +860,6 @@
     <string name="changelog_section">পরিবর্তন তালিকা</string>
     <string name="version_code">সংস্করণ কোড</string>
     <string name="namespace">নেমস্পেস</string>
-    <string name="telegram_channel">Telegram</string>
     <string name="welcome_to">স্বাগতম</string>
     <string name="welcome_preparing_subtitle">চলুন আপনার জন্য সবকিছু প্রস্তুত করা যাক।</string>
     <string name="get_started">শুরু করুন</string>
@@ -886,7 +885,6 @@
     <string name="feat_license_desc">General Public License v3.0</string>
     <string name="feat_github_title">GitHub</string>
     <string name="feat_github_desc">ওপেন সোর্স প্রকল্প</string>
-    <string name="join_telegram">আমাদের Telegram চ্যানেলে যুক্ত হন</string>
     <string name="welcome_update_check">সর্বদা আপডেটেড</string>
     <string name="welcome_update_status">থাকুন</string>
     <string name="welcome_update_intro">আপনার কাছে সর্বশেষ ফিচার এবং নিরাপত্তা উন্নতি নিশ্চিত করা হচ্ছে।</string>

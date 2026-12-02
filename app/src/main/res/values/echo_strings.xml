@@ -953,7 +953,6 @@
     <string name="changelog_section">Changelog</string>
     <string name="version_code">Version code</string>
     <string name="namespace">Namespace</string>
-    <string name="telegram_channel">Telegram</string>
 
     <!-- Onboarding -->
     <string name="welcome_to">Welcome to</string>
@@ -991,7 +990,6 @@
     <string name="feat_github_title">GitHub</string>
     <string name="feat_github_desc">Open source project</string>
 
-    <string name="join_telegram">Join our Telegram channel</string>
     <string name="welcome_update_check">Stay</string>
     <string name="welcome_update_status">Updated</string>
     <string name="welcome_update_intro">Ensuring you have the latest features and security improvements.</string>

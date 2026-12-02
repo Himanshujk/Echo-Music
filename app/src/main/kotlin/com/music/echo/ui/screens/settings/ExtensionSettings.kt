@@ -126,7 +126,7 @@ fun ExtensionSettingsScreen(
           ),
           Material3SettingsItem(
             title = { Text("High Quality (320kbps) Music") },
-            description = { Text("Visit 320kbps.echomusic.fun for setup guide") },
+            description = { Text("Stream higher quality audio with an extension") },
             icon = painterResource(R.drawable.ic_hq),
             trailingContent = {
               Icon(

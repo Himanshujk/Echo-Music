@@ -53,12 +53,9 @@
 
 
     <string name="echo_music_title">Echo Music</string>
-    <string name="developer_section">DESARROLLADOR</string>
     <string name="collaborator_section">COLABORADOR</string>
     <string name="app_info_section">INFORMACIÓN DE LA APP</string>
     <string name="community_section">COMUNIDAD</string>
-    <string name="developer_name">echoDH P ASHOKAN</string>
-    <string name="app_developer">Desarrollador principal</string>
     <string name="website">Sitio web</string>
     <string name="collaborator_tboyke">T-Boyke</string>
     <string name="collaborator_role">Colaborador</string>
@@ -69,7 +66,6 @@
     <string name="see_community_heroes">Conoce a los héroes de la comunidad</string>
     <string name="report_issue_title_about">Reportar un problema</string>
     <string name="bugs_feedback">Errores y sugerencias</string>
-    <string name="donate">Donar</string>
     <string name="support_development">Apoyar el desarrollo</string>
     <string name="beta_updates">Actualizaciones beta</string>
     <string name="beta_updates_subtitle">Actívalo si quieres recibir versiones de prueba (p. ej., b5.0.1)</string>
