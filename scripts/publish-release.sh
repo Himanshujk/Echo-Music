@@ -45,8 +45,23 @@ apksigner="$(ls "$sdk"/build-tools/*/apksigner | tail -1)"
 cert="$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
 tmp="$(mktemp -d)"
 printf '%s  %s\n' "$sha" "$(basename "$apk")" > "$tmp/$(basename "$apk").sha256"
-notes="SHA-256 of $(basename "$apk"): \`$sha\`
-Signing certificate SHA-256: \`$cert\`"
+printf '%s  signing-certificate\n' "$cert" > "$tmp/signing-certificate.sha256"
+
+# What the app shows as "What's new": the release body (Settings > Updates) and changelog.json
+# (the update dialog and the post-update dialog), both from upcomingupdate.json. The hashes live in
+# the .sha256 assets, not in the body, which users read.
+notes="Echo Music $version"
+if [ -f upcomingupdate.json ]; then
+  jq '{description: "", changelog: [
+        (if (.features | length) > 0 then {title: "Features", items: .features} else empty end),
+        (if (.bug_fixes | length) > 0 then {title: "Bug fixes", items: .bug_fixes} else empty end)]}' \
+    upcomingupdate.json > "$tmp/changelog.json"
+  notes="$(jq -r '[(if (.features | length) > 0 then "## Features\n" + (.features | map("- " + .) | join("\n")) else empty end),
+                   (if (.bug_fixes | length) > 0 then "## Bug fixes\n" + (.bug_fixes | map("- " + .) | join("\n")) else empty end)]
+                  | join("\n\n")' upcomingupdate.json)"
+fi
+assets=("$apk" "$tmp/$(basename "$apk").sha256" "$tmp/signing-certificate.sha256")
+[ ! -f "$tmp/changelog.json" ] || assets+=("$tmp/changelog.json")
 
 echo
 echo "Publish $tag to $repo at $(git rev-parse --short HEAD):"
@@ -57,7 +72,7 @@ if [ "${1:-}" != "--yes" ]; then
   [ "$answer" = "y" ] || [ "$answer" = "Y" ] || fail "cancelled"
 fi
 
-gh release create "$tag" "$apk" "$tmp/$(basename "$apk").sha256" \
+gh release create "$tag" "${assets[@]}" \
   --repo "$repo" --target "$(git rev-parse HEAD)" \
-  --title "Echo Music - $tag" --notes "$notes" --generate-notes
+  --title "Echo Music - $tag" --notes "$notes"
 rm -rf "$tmp"

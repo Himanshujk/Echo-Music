@@ -130,20 +130,16 @@ fun UpdateSettings(
                   color = androidx.compose.ui.graphics.Color.Red,
                 )
               } else {
-                Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
+                val lastChecked = getLastCheckedTime(context)
+                Text(
+                  buildString {
+                    append(context.getString(R.string.version, BuildConfig.VERSION_NAME))
+                    if (lastChecked.isNotBlank()) {
+                      append("  ·  ").append(context.getString(R.string.last_checked, lastChecked))
+                    }
+                  },
+                )
               }
-            },
-            onClick = { navController.navigate("update") },
-          ),
-          Material3SettingsItem(
-            icon = painterResource(R.drawable.update),
-            title = { Text(stringResource(R.string.settings_check_updates_title)) },
-            description = {
-              val lastChecked = getLastCheckedTime(context)
-              Text(
-                if (lastChecked.isBlank()) stringResource(R.string.check_for_update)
-                else stringResource(R.string.last_checked, lastChecked),
-              )
             },
             onClick = { navController.navigate("update") },
           ),
