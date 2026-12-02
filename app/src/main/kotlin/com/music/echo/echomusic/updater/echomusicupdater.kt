@@ -142,6 +142,9 @@ fun UpdateScreen(navController: NavHostController) {
   val currentVersion = BuildConfig.VERSION_NAME
 
   LaunchedEffect(Unit) { DownloadNotificationManager.initialize(context) }
+  LaunchedEffect(Unit) {
+    withContext(Dispatchers.IO) { clearInstalledApks(context) }
+  }
 
   LaunchedEffect(Unit) {
     WorkManager.getInstance(context)
@@ -177,9 +180,18 @@ fun UpdateScreen(navController: NavHostController) {
       }
   }
 
-  LaunchedEffect(isDownloadComplete, downloadedFile) {
-    if (isDownloadComplete && downloadedFile != null) {
-      if (!downloadedFile!!.exists()) {
+  // WorkManager still reports the PREVIOUS update's download as succeeded, and its file name is
+  // always echomusic.apk, so "Install" must only be offered for an APK that really is the version on
+  // offer. Otherwise Install re-installs the old build and the popup keeps coming back.
+  LaunchedEffect(isDownloadComplete, downloadedFile, status) {
+    val file = downloadedFile
+    if (isDownloadComplete && file != null) {
+      val wanted =
+        (status as? EchoUpdateStatus.Available)?.version?.removePrefix("b")?.removePrefix("v")
+      val stale =
+        !file.exists() || (wanted != null && apkVersionName(context, file)?.trim() != wanted)
+      if (stale) {
+        withContext(Dispatchers.IO) { file.delete() }
         isDownloadComplete = false
         downloadedFile = null
         downloadProgress = 0f
@@ -313,7 +325,11 @@ fun UpdateScreen(navController: NavHostController) {
                   onClick = {
                     if (isDownloadComplete) {
                       val file = downloadedFile
-                      if (file == null || !file.exists()) {
+                      val wanted = currentStatus.version.removePrefix("b").removePrefix("v")
+                      if (
+                        file == null || !file.exists() || apkVersionName(context, file)?.trim() != wanted
+                      ) {
+                        file?.delete()
                         isDownloadComplete = false
                         downloadedFile = null
                         downloadProgress = 0f
