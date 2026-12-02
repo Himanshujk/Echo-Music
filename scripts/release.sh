@@ -37,12 +37,15 @@ tag="v$new"
 echo "Release $old ($code) -> $new ($newcode), tag $tag"
 [ -z "$dry" ] || exit 0
 
-branch="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+# Name the repo outright: gh has no default repository in some shells and then fails (or, in a
+# check like `gh release view`, looks like "no such release").
+repo="$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')"
+branch="$(gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name)"
 [ "$(git rev-parse --abbrev-ref HEAD)" = "$branch" ] || fail "switch to $branch first"
 git diff --quiet && git diff --cached --quiet || fail "commit or stash your changes first"
 git fetch -q origin "$branch"
 [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$branch")" ] || fail "$branch is not in sync with origin/$branch; pull or push first"
-if gh release view "$tag" >/dev/null 2>&1; then fail "$tag already exists; nothing to do"; fi
+if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then fail "$tag already exists; nothing to do"; fi
 
 if [ -z "$yes" ]; then
   read -r -p "Bump, push $branch, build (~5 min) and publish $tag publicly? [y/N] " answer

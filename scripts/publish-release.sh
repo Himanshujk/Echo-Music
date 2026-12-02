@@ -22,9 +22,9 @@ export JAVA_HOME
 
 version="$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts | head -1)"
 tag="v$version"
-repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
+repo="$(git remote get-url origin | sed -E 's#^(git@github.com:|https://github.com/)##; s#\.git$##')" # explicit: gh may have no default repo
 app_repo="$(sed -n 's/.*findProperty("updateRepo").*: "\(.*\)"$/\1/p' app/build.gradle.kts | head -1)"
-branch="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+branch="$(gh repo view "$repo" --json defaultBranchRef -q .defaultBranchRef.name)"
 
 [ -n "$version" ] || fail "could not read versionName from app/build.gradle.kts"
 [ "$repo" = "$app_repo" ] || fail "the app polls $app_repo for updates but this repo is $repo; fix UPDATE_REPO in app/build.gradle.kts"
