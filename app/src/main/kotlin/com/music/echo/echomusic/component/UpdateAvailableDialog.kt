@@ -1,6 +1,5 @@
 package echo.music.iad1tya.echomusic.component
 
-import echo.music.iad1tya.BuildConfig
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -18,7 +16,6 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.echomusic.updater.ChangelogSection
 import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
-import echo.music.iad1tya.ui.utils.safeOpenUri
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 
 /**
@@ -28,6 +25,7 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
  * @param changelog Pre-parsed structured changelog sections, if available.
  * @param description Raw release description or fallback Markdown text.
  * @param onDismiss Invoked when the user dismisses the dialog.
+ * @param onUpdate Invoked when the user taps Update; opens the in-app updater, not a web page.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,8 +34,8 @@ fun UpdateAvailableDialog(
   changelog: List<ChangelogSection>,
   description: String?,
   onDismiss: () -> Unit,
+  onUpdate: () -> Unit,
 ) {
-  val context = LocalContext.current
   val cardShape =
     AbsoluteSmoothCornerShape(
       cornerRadiusTL = 30.dp,
@@ -197,7 +195,7 @@ fun UpdateAvailableDialog(
           Button(
             onClick = {
               onDismiss()
-              context.safeOpenUri("https://github.com/${BuildConfig.UPDATE_REPO}/releases/latest")
+              onUpdate()
             },
             shape = actionShape,
           ) {

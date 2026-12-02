@@ -1,6 +1,5 @@
 package echo.music.iad1tya.echomusic
 
-import echo.music.iad1tya.BuildConfig
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,7 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.net.toUri
+import echo.music.iad1tya.MainActivity
 import echo.music.iad1tya.R
 
 object UpdateNotificationHelper {
@@ -32,8 +31,12 @@ object UpdateNotificationHelper {
       nm.createNotificationChannel(channel)
     }
 
-    val apkUrl = "https://github.com/${BuildConfig.UPDATE_REPO}/releases/latest"
-    val intent = Intent(Intent.ACTION_VIEW, apkUrl.toUri())
+    // Tapping it opens the in-app updater (check, download, install), not a web page.
+    val intent =
+      Intent(context, MainActivity::class.java).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        putExtra(MainActivity.EXTRA_OPEN_UPDATE, true)
+      }
 
     val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     val pending = PendingIntent.getActivity(context, NOTIFICATION_ID, intent, flags)

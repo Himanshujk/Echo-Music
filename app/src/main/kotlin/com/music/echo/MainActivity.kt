@@ -270,6 +270,8 @@ class MainActivity : ComponentActivity() {
     const val ACTION_MEDIA_OUTPUT = "com.android.settings.panel.action.MEDIA_OUTPUT"
     const val EXTRA_MEDIA_OUTPUT_PACKAGE_NAME = "com.android.settings.panel.extra.PACKAGE_NAME"
     const val EXTRA_AUTO_START_RECOGNITION = "auto_start_recognition"
+    /** Set by the "update available" notification: open the in-app updater. */
+    const val EXTRA_OPEN_UPDATE = "echo.music.open_update"
   }
 
   @Inject lateinit var database: MusicDatabase
@@ -366,9 +368,17 @@ class MainActivity : ComponentActivity() {
       handleDeepLinkIntent(intent, navController)
       handleRecognitionIntent(intent, navController)
       handleAssistantSearchIntent(intent, navController)
+      handleOpenUpdateIntent(intent, navController)
     } else {
       pendingIntent = intent
     }
+  }
+
+  /** The "update available" notification asks for the in-app updater screen. */
+  private fun handleOpenUpdateIntent(intent: Intent, navController: NavHostController) {
+    if (!intent.getBooleanExtra(EXTRA_OPEN_UPDATE, false)) return
+    intent.removeExtra(EXTRA_OPEN_UPDATE)
+    navController.navigate("update")
   }
 
   private var isPlaying = false
@@ -536,6 +546,7 @@ class MainActivity : ComponentActivity() {
     val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
     val context = LocalContext.current
     var showUpdateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var openUpdateScreen by remember { androidx.compose.runtime.mutableStateOf(false) }
     var availableUpdateVersion by remember { androidx.compose.runtime.mutableStateOf("") }
     var availableUpdateChangelog by remember {
       androidx.compose.runtime.mutableStateOf<
@@ -716,6 +727,7 @@ class MainActivity : ComponentActivity() {
           changelog = availableUpdateChangelog,
           description = availableUpdateDescription,
           onDismiss = { showUpdateDialog = false },
+          onUpdate = { openUpdateScreen = true },
         )
       } else {
         whatsNewInfo?.let { info ->
@@ -1079,10 +1091,18 @@ class MainActivity : ComponentActivity() {
         val snackbarHostState = remember { SnackbarHostState() }
         var showSettingDialoge by remember { mutableStateOf(false) }
 
+        LaunchedEffect(openUpdateScreen) {
+          if (openUpdateScreen) {
+            openUpdateScreen = false
+            navController.navigate("update")
+          }
+        }
+
         LaunchedEffect(Unit) {
           val activeIntent = pendingIntent ?: intent
           if (activeIntent != null) {
             handleWidgetAction(activeIntent)
+            handleOpenUpdateIntent(activeIntent, navController)
           }
           if (pendingIntent != null) {
             handleDeepLinkIntent(pendingIntent!!, navController)
