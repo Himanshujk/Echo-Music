@@ -39,6 +39,7 @@ import echo.music.iad1tya.echomusic.updater.autoClearOldApks
 import echo.music.iad1tya.echomusic.updater.getAutoUpdateCheckSetting
 import echo.music.iad1tya.echomusic.updater.getBetaUpdatesSetting
 import echo.music.iad1tya.echomusic.updater.getDownloadedApkCount
+import echo.music.iad1tya.echomusic.updater.getLastCheckedTime
 import echo.music.iad1tya.echomusic.updater.getUpdateAvailableState
 import echo.music.iad1tya.echomusic.updater.getUpdateNotificationsSetting
 import echo.music.iad1tya.ui.component.IconButton
@@ -47,7 +48,6 @@ import echo.music.iad1tya.ui.component.Material3SettingsItem
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
-import echo.music.iad1tya.ui.utils.safeOpenUri
 import org.json.JSONObject
 
 /**
@@ -133,16 +133,26 @@ fun UpdateSettings(
                 Text(stringResource(R.string.version, BuildConfig.VERSION_NAME))
               }
             },
-            onClick = {
-              context.safeOpenUri("https://github.com/${BuildConfig.UPDATE_REPO}/releases/latest")
+            onClick = { navController.navigate("update") },
+          ),
+          Material3SettingsItem(
+            icon = painterResource(R.drawable.update),
+            title = { Text(stringResource(R.string.settings_check_updates_title)) },
+            description = {
+              val lastChecked = getLastCheckedTime(context)
+              Text(
+                if (lastChecked.isBlank()) stringResource(R.string.check_for_update)
+                else stringResource(R.string.last_checked, lastChecked),
+              )
             },
+            onClick = { navController.navigate("update") },
           ),
         ),
     )
 
     Text(
       text =
-        "To download updates, you will be redirected to our official site containing ads. This helps fund the app's development. Thank you for your support!",
+        "Updates come from this app's GitHub releases. Tap Check for updates to look for a new version, download it and install it over the current one.",
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),

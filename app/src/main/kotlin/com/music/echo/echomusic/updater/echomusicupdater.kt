@@ -139,7 +139,6 @@ fun UpdateScreen(navController: NavHostController) {
   val snackbarHostState = remember { SnackbarHostState() }
 
   val currentVersion = BuildConfig.VERSION_NAME
-  val autoUpdateCheckEnabled = getAutoUpdateCheckSetting(context)
 
   LaunchedEffect(Unit) { DownloadNotificationManager.initialize(context) }
 
@@ -221,11 +220,8 @@ fun UpdateScreen(navController: NavHostController) {
     }
   }
 
-  LaunchedEffect(Unit) {
-    if (autoUpdateCheckEnabled) {
-      triggerUpdateCheck()
-    }
-  }
+  // Opening this screen is asking for a check, whatever the background-check toggle says.
+  LaunchedEffect(Unit) { triggerUpdateCheck() }
 
   val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
