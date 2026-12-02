@@ -39,3 +39,7 @@ lastfm-empty/build/
 BitChord-main/
 ArchiveTune-main/
 PixelMusic-main/
+
+# Local release signing: the key itself lives outside the repo
+/app/keystore/
+/keystore.jks

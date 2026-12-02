@@ -306,6 +306,18 @@ Play Services Auth, Google Drive API) are effectively always active now;
 new Google-Play-Services-dependent code no longer needs flavor gating, but
 keep using `gmsImplementation` in `build.gradle.kts` for consistency and in
 case a FOSS flavor is reintroduced later.
+### Own-signed release (local, macOS)
+
+`scripts/release-local.sh [--install]` builds `assembleUniversalGmsRelease` signed with a
+personal key instead of the debug key, verifies the signer, and with `--install` runs
+`adb install -r`. The key is `~/.android/echo-release.keystore` (alias `echo`, outside the
+repo) and its password is the Keychain item `echo-music-release-keystore`; the script links
+the keystore at `app/keystore/release.keystore` (git-ignored) and exports `STORE_PASSWORD`,
+`KEY_ALIAS` and `KEY_PASSWORD` for `app/build.gradle.kts`. Without that keystore a release
+build silently falls back to the debug key. Such a build cannot update an app signed by
+another key (same `echo.music.iad1tya` id); back the keystore up, because losing it means
+no in-place updates ever again.
+
 min/target/compile SDK: `minSdk 26`, `targetSdk 36`, `compileSdk 36`.
 NDK `27.0.12077973`. JDK 21 (kotlin/java toolchain).
 
