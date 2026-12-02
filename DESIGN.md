@@ -115,3 +115,8 @@ Ambient Mode may layer muted Canvas video artwork inside the existing album-art 
 *   **Shortcuts are one scrolling row.** Liked, Downloaded, Exported, Cached, Top, Bottom and Taste Mix are `AutoPlaylistButton` pills in a single horizontally scrolling `Row`, never a 2-column grid, so the user's own playlists begin right below them. A weighted child collapses inside a scrolling row: pills size to their content.
 *   **Empty states say what to do** ("No playlists yet. Tap + to create one, or import from Spotify."). The add button is circular.
 *   **Hero carousel** is 280dp high with a bottom scrim (`0 → 0.2 at 40% → 0.85`) so the title and artist stay readable over any artwork.
+
+## Search and header
+
+*   **Search genre tiles share one tint**: the theme's `primary` darkened (`lerp(primary, Black, 0.55 → 0.75)`) with the photo on top, 24dp corners. Do not give tiles their own hues; the per-tile `startColor`/`endColor` fields are unused.
+*   **Header profile button**: the account avatar gets a static ring; with no account the settings gear is a plain 24dp icon like its neighbours. No infinite animations in the top bar.

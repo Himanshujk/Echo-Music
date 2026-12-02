@@ -1307,39 +1307,15 @@ class MainActivity : ComponentActivity() {
                         }
                       }
                       IconButton(onClick = { showSettingDialoge = true }) {
-                        val profileRingTransition =
-                          rememberInfiniteTransition(label = "TopBarProfileRing")
-                        val profileRingAngle by
-                          profileRingTransition.animateFloat(
-                            initialValue = 0f,
-                            targetValue = 360f,
-                            animationSpec =
-                              infiniteRepeatable(
-                                animation = tween(12000, easing = LinearEasing),
-                                repeatMode = RepeatMode.Restart,
-                              ),
-                            label = "profileRingAngle",
-                          )
-                        val profileRingAlpha by
-                          profileRingTransition.animateFloat(
-                            initialValue = 0.65f,
-                            targetValue = 1f,
-                            animationSpec =
-                              infiniteRepeatable(
-                                animation = tween(2400, easing = FastOutSlowInEasing),
-                                repeatMode = RepeatMode.Reverse,
-                              ),
-                            label = "profileRingAlpha",
-                          )
+                        // A static ring only around a signed-in avatar; the gear stays plain like the other icons.
+                        val profileRingAlpha = 0.9f
                         Box(
                           modifier = Modifier.size(34.dp),
                           contentAlignment = Alignment.Center,
                         ) {
-                          // Light Red Story / Wrapped Ring with slight gentle animation
-                          Box(
+                          if (accountImageUrl != null) Box(
                             modifier =
                               Modifier.fillMaxSize()
-                                .rotate(profileRingAngle)
                                 .border(
                                   width = 2.dp,
                                   brush =
@@ -1365,7 +1341,7 @@ class MainActivity : ComponentActivity() {
                             Icon(
                               painter = painterResource(R.drawable.settings),
                               contentDescription = stringResource(R.string.account),
-                              modifier = Modifier.size(18.dp),
+                              modifier = Modifier.size(24.dp),
                               tint = MaterialTheme.colorScheme.onSurface,
                             )
                           }

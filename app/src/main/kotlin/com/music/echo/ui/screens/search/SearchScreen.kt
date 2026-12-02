@@ -704,17 +704,17 @@ fun AppleMusicCategoryCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  // Every tile uses the theme's primary, darkened for white text, so the grid reads as one
+  // surface and the photos supply the variety. category.startColor/endColor are no longer used.
+  val tint = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primary, Color.Black, 0.55f)
+  val tintEnd = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primary, Color.Black, 0.75f)
   Box(
     modifier =
       modifier
         .fillMaxWidth()
         .height(104.dp)
-        .clip(RoundedCornerShape(16.dp))
-        .background(
-          Brush.horizontalGradient(
-            colors = listOf(category.startColor, category.endColor),
-          ),
-        )
+        .clip(RoundedCornerShape(24.dp))
+        .background(Brush.horizontalGradient(colors = listOf(tint, tintEnd)))
         .clickable(onClick = onClick),
   ) {
     // Artist / Genre photo spanning the full card with a smooth gradient fade mask
@@ -736,10 +736,10 @@ fun AppleMusicCategoryCard(
             Brush.horizontalGradient(
               colorStops =
                 arrayOf(
-                  0.0f to category.startColor,
-                  0.25f to category.startColor,
-                  0.48f to category.startColor.copy(alpha = 0.85f),
-                  0.70f to category.startColor.copy(alpha = 0.40f),
+                  0.0f to tint,
+                  0.25f to tint,
+                  0.48f to tint.copy(alpha = 0.85f),
+                  0.70f to tint.copy(alpha = 0.40f),
                   1.0f to Color.Transparent,
                 ),
             ),
