@@ -619,7 +619,7 @@ fun AlbumScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -760,7 +760,7 @@ fun AlbumScreen(
         IconButton(onClick = onExitSelectionMode) {
           Icon(
             painter = painterResource(R.drawable.close),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.close),
           )
         }
       } else {
@@ -773,7 +773,7 @@ fun AlbumScreen(
               CircleShape,
             ),
         ) {
-          Icon(painter = painterResource(R.drawable.arrow_back_ios), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.arrow_back_ios), contentDescription = stringResource(R.string.cd_back))
         }
       }
     },
@@ -803,7 +803,7 @@ fun AlbumScreen(
             }
           },
         ) {
-          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
         }
       } else {
         albumWithSongs?.let { albumWithSongs ->

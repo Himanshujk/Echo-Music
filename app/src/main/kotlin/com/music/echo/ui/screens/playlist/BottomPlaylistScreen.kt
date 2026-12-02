@@ -334,7 +334,7 @@ fun BottomPlaylistScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -475,11 +475,11 @@ fun BottomPlaylistScreen(
               }
             },
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(onClick = { isSearching = true }) {
-            Icon(painter = painterResource(R.drawable.search), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.search), contentDescription = stringResource(R.string.search))
           }
         }
       },

@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.artist
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -140,7 +141,7 @@ fun ArtistSongsScreen(
             ) {
               Icon(
                 painter = painterResource(R.drawable.more_vert),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.more_options),
               )
             }
           },
@@ -185,7 +186,7 @@ fun ArtistSongsScreen(
         ) {
           Icon(
             painterResource(R.drawable.arrow_back),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_back),
           )
         }
       },

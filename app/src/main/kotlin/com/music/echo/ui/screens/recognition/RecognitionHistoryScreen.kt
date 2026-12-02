@@ -166,7 +166,7 @@ fun RecognitionHistoryScreen(navController: NavController) {
             onClick = { navController.navigateUp() },
             onLongClick = { navController.backToMain() },
           ) {
-            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
         actions = {
@@ -205,7 +205,7 @@ fun RecognitionHistoryScreen(navController: NavController) {
             IconButton(onClick = { query = TextFieldValue() }) {
               Icon(
                 painter = painterResource(R.drawable.close),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.close),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }

@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.asPaddingValues
@@ -121,7 +122,7 @@ fun BrowseScreen(
     title = { Text(title ?: "") },
     navigationIcon = {
       IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {
-        Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
+        Icon(painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
       }
     },
   )

@@ -120,3 +120,7 @@ Ambient Mode may layer muted Canvas video artwork inside the existing album-art 
 
 *   **Search genre tiles share one tint**: the theme's `primary` darkened (`lerp(primary, Black, 0.55 → 0.75)`) with the photo on top, 24dp corners. Do not give tiles their own hues; the per-tile `startColor`/`endColor` fields are unused.
 *   **Header profile button**: the account avatar gets a static ring; with no account the settings gear is a plain 24dp icon like its neighbours. No infinite animations in the top bar.
+
+## Accessibility
+
+*   **An icon inside a button always has a name.** `Icon(contentDescription = null)` is only for decorative icons; an `IconButton` (or any clickable) whose only content is an icon must pass `stringResource(R.string.…)`: `cd_back`, `more_options`, `close`, `search`, `next`, `previous`, `queue`, `history` already exist. Toggles also expose `selected` (see `PlayerQueueButton`).

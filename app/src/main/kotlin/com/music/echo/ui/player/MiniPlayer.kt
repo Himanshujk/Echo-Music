@@ -896,7 +896,7 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         enabled = canSkipNext && !isListenTogetherGuest,
         onClick = if (isListenTogetherGuest) ({}) else ({ playerConnection.seekToNext() }),
       ) {
-        Icon(painter = painterResource(R.drawable.skip_next), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.skip_next), contentDescription = stringResource(R.string.next))
       }
     }
 
@@ -1343,7 +1343,7 @@ private fun MiniPlayerControls(
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_previous),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.previous),
         tint = onSurfaceColor,
         modifier = Modifier.size(20.dp),
       )
@@ -1436,7 +1436,7 @@ private fun MiniPlayerControls(
     ) {
       Icon(
         painter = painterResource(R.drawable.skip_next),
-        contentDescription = null,
+        contentDescription = stringResource(R.string.next),
         tint = onSurfaceColor,
         modifier = Modifier.size(20.dp),
       )

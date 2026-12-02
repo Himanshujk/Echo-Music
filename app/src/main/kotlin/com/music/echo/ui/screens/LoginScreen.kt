@@ -336,7 +336,7 @@ fun LoginScreen(navController: NavController) {
     title = { Text(stringResource(R.string.login)) },
     navigationIcon = {
       IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {
-        Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
+        Icon(painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
       }
     },
   )

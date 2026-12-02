@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.settings
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,7 +93,7 @@ fun EchoConnectSettingsScreen(
         ) {
           Icon(
             painter = painterResource(R.drawable.arrow_back),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_back),
           )
         }
       },

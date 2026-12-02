@@ -833,7 +833,7 @@ fun AiSettings(
     title = { Text(stringResource(R.string.ai_lyrics_translation)) },
     navigationIcon = {
       IconButton(onClick = { navController.navigateUp() }) {
-        Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
+        Icon(painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
       }
     },
   )

@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.artist
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
@@ -144,7 +145,7 @@ fun ArtistAlbumsScreen(
       title = { Text(artist?.artist?.name.orEmpty()) },
       navigationIcon = {
         IconButton(onClick = navController::navigateUp, onLongClick = navController::backToMain) {
-          Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = null)
+          Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
         }
       },
       scrollBehavior = scrollBehavior,

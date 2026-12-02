@@ -2987,7 +2987,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_previous),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.previous),
                   modifier = Modifier.size(if (showSeekButtons) 28.dp else 36.dp),
                 )
               }
@@ -3144,7 +3144,7 @@ fun BottomSheetPlayer(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.skip_next),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.next),
                   modifier = Modifier.size(if (showSeekButtons) 28.dp else 36.dp),
                 )
               }

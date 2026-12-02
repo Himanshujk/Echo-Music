@@ -1067,7 +1067,7 @@ fun Queue(
             ) {
               Icon(
                 painter = painterResource(R.drawable.close),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.close),
               )
             }
             Text(
@@ -1100,7 +1100,7 @@ fun Queue(
             ) {
               Icon(
                 painter = painterResource(R.drawable.more_vert),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.more_options),
                 tint = LocalContentColor.current,
               )
             }
@@ -1225,7 +1225,7 @@ fun Queue(
                           ) {
                             Icon(
                               painter = painterResource(R.drawable.more_vert),
-                              contentDescription = null,
+                              contentDescription = stringResource(R.string.more_options),
                             )
                           }
                         }
@@ -1344,7 +1344,7 @@ fun Queue(
                       ) {
                         Icon(
                           painter = painterResource(R.drawable.queue_music),
-                          contentDescription = null,
+                          contentDescription = stringResource(R.string.queue),
                         )
                       }
                     }

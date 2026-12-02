@@ -209,7 +209,7 @@ fun RecognitionScreen(navController: NavController) {
                   androidx.compose.material3.IconButton(onClick = { navController.navigateUp() }) {
                     Icon(
                       painter = painterResource(R.drawable.arrow_back),
-                      contentDescription = null,
+                      contentDescription = stringResource(R.string.cd_back),
                     )
                   }
                 },

@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.settings
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -181,7 +182,7 @@ fun AmbientSettingsScreen(navController: NavController) {
         title = { Text("Ambient Mode Settings") },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = null)
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
       )

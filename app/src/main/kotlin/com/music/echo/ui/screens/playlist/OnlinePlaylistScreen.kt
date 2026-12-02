@@ -610,7 +610,7 @@ fun OnlinePlaylistScreen(
               }
             },
           ) {
-            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
           }
         } else if (!isSearching) {
           IconButton(
@@ -621,7 +621,7 @@ fun OnlinePlaylistScreen(
                 CircleShape,
               ),
           ) {
-            Icon(painter = painterResource(R.drawable.search), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.search), contentDescription = stringResource(R.string.search))
           }
         }
       },

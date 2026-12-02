@@ -361,7 +361,7 @@ fun LocalSongScreen(
               IconButton(onClick = onExitSelectionMode) {
                 Icon(
                   painter = painterResource(R.drawable.close),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.close),
                 )
               }
             },
@@ -389,7 +389,7 @@ fun LocalSongScreen(
                   }
                 },
               ) {
-                Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
               }
             },
             colors =
@@ -458,7 +458,7 @@ fun LocalSongScreen(
               IconButton(onClick = onBack) {
                 Icon(
                   painter = painterResource(R.drawable.arrow_back),
-                  contentDescription = null,
+                  contentDescription = stringResource(R.string.cd_back),
                 )
               }
             },
@@ -643,7 +643,7 @@ fun LocalSongScreen(
                   ) {
                     Icon(
                       painter = painterResource(R.drawable.more_vert),
-                      contentDescription = null,
+                      contentDescription = stringResource(R.string.more_options),
                     )
                   }
                 }
@@ -713,7 +713,7 @@ fun LocalSongScreen(
             IconButton(onClick = onExitSelectionMode) {
               Icon(
                 painter = painterResource(R.drawable.close),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.close),
               )
             }
           },
@@ -741,7 +741,7 @@ fun LocalSongScreen(
                 }
               },
             ) {
-              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
             }
           },
           colors =

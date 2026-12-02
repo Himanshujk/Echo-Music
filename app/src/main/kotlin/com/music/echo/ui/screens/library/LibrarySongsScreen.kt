@@ -254,7 +254,7 @@ fun LibrarySongsScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.more_vert),
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.more_options),
                   )
                 }
               }
@@ -310,7 +310,7 @@ fun LibrarySongsScreen(
           },
           navigationIcon = {
             IconButton(onClick = onExitSelectionMode) {
-              Icon(painter = painterResource(R.drawable.close), contentDescription = null)
+              Icon(painter = painterResource(R.drawable.close), contentDescription = stringResource(R.string.close))
             }
           },
           actions = {
@@ -337,7 +337,7 @@ fun LibrarySongsScreen(
                 }
               },
             ) {
-              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+              Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
             }
           },
           colors =

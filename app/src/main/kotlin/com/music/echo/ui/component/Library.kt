@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.component
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -44,7 +45,7 @@ fun LibraryArtistListItem(
           }
         },
       ) {
-        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
       }
     },
     modifier = modifier.fillMaxWidth().clickable { navController.navigate("artist/${artist.id}") },
@@ -104,7 +105,7 @@ fun LibraryAlbumListItem(
           }
         },
       ) {
-        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+        Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
       }
     },
     modifier = modifier.fillMaxWidth().clickable { navController.navigate("album/${album.id}") },

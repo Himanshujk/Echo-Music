@@ -1,6 +1,7 @@
 /** vivimusic Project (C) 2026 Licensed under GPL-3.0 | See git history for contributors */
 package echo.music.iad1tya.ui.player
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -301,7 +302,7 @@ fun FloatingMiniPlayer(
         ) {
           Icon(
             painter = painterResource(R.drawable.skip_next),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.next),
             tint = effectiveContentColor,
           )
         }

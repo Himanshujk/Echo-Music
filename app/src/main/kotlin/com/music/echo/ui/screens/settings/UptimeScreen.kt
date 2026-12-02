@@ -141,7 +141,7 @@ fun UptimeScreen(
         title = { Text(stringResource(R.string.service_uptime)) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = null)
+            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
         scrollBehavior = scrollBehavior,

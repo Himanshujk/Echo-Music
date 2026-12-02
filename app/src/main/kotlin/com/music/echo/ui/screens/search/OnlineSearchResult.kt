@@ -239,7 +239,7 @@ fun OnlineSearchResult(
           ) {
             Icon(
               painter = painterResource(R.drawable.more_vert),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.more_options),
             )
           }
         },
@@ -297,7 +297,7 @@ fun OnlineSearchResult(
           IconButton(onClick = { query = TextFieldValue("") }) {
             Icon(
               painter = painterResource(R.drawable.close),
-              contentDescription = null,
+              contentDescription = stringResource(R.string.close),
               tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }

@@ -263,7 +263,7 @@ fun HistoryScreen(
                     }
                   },
                 ) {
-                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                  Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                 }
               },
               modifier =
@@ -334,7 +334,7 @@ fun HistoryScreen(
                       }
                     },
                   ) {
-                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+                    Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
                   }
                 }
               },
@@ -447,7 +447,7 @@ fun HistoryScreen(
         IconButton(onClick = onExitSelectionMode) {
           Icon(
             painter = painterResource(R.drawable.close),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.close),
           )
         }
       } else {
@@ -466,7 +466,7 @@ fun HistoryScreen(
             }
           },
         ) {
-          Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
         }
       }
     },
@@ -499,11 +499,11 @@ fun HistoryScreen(
             }
           },
         ) {
-          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.more_vert), contentDescription = stringResource(R.string.more_options))
         }
       } else if (!isSearching) {
         IconButton(onClick = { isSearching = true }) {
-          Icon(painter = painterResource(R.drawable.search), contentDescription = null)
+          Icon(painter = painterResource(R.drawable.search), contentDescription = stringResource(R.string.search))
         }
       }
     },

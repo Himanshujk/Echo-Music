@@ -420,7 +420,7 @@ fun StatsScreen(
         ) {
           Icon(
             painterResource(R.drawable.arrow_back),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.cd_back),
           )
         }
       },
@@ -434,7 +434,7 @@ fun StatsScreen(
         IconButton(onClick = { showHistorySheet = true }) {
           Icon(
             painter = painterResource(R.drawable.history),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.history),
           )
         }
       },
