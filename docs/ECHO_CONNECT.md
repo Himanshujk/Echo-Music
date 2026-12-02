@@ -17,7 +17,7 @@ Devices must be **paired (bound)** before playback handoff, remote control, or d
 
 ### Option A: Pair from Android
 1. Open **Echo Music** on Android and go to **Settings → Echo Connect** (located directly below **Account**).
-2. Under **Available Devices**, tap your Desktop (e.g. `Aditya`).
+2. Under **Available Devices**, tap your Desktop (e.g. `My Mac`).
 3. Android displays a **6-digit pairing code** that automatically refreshes every **60 seconds**.
 4. A pairing popup appears immediately on **Echo Music Desktop** — enter the 6-digit code and click **Pair**.
 5. Both devices are now persistently bound and immediately run an initial full sync.

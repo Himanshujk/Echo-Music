@@ -433,6 +433,10 @@ the installed app, so the repo must publish APKs signed with the key of the buil
   (builds with `scripts/release-local.sh`, attaches the APK and its `.sha256`, tags `v<versionName>` at
   the pushed commit). It refuses on a dirty tree, an unpushed commit, an existing tag, or when the repo
   differs from `UPDATE_REPO`.
-- The About, Welcome and Discord links, contributors, the commit-history screen and the Listen Together
-  server list still point at `EchoMusicApp/Echo-Music`: they are not update sources.
+- The original author's name, social, donation and community links were removed from the About and
+  Welcome screens, search entries, README and policies. Services the app needs still use the original
+  project's hosts: `share.echomusic.fun` (share links and deep links), `canvas.echomusic.fun`, the
+  extension repos, and the Listen Together server list in `EchoMusicApp/Echo-Music`. The package
+  `echo.music.iad1tya` is kept: renaming it would stop installed copies from updating. The GPL
+  `LICENSE` and per-file license headers stay.
 
