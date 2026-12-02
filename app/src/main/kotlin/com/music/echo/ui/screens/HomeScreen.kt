@@ -1021,7 +1021,7 @@ fun HomeScreen(
                       maxItemWidth = heroWidth,
                       itemSpacing = 8.dp,
                       contentPadding = PaddingValues(horizontal = 16.dp),
-                      modifier = Modifier.fillMaxWidth().height(360.dp).animateItem(),
+                      modifier = Modifier.fillMaxWidth().height(280.dp).animateItem(),
                     ) { index ->
                       val originalSong =
                         songs.getOrNull(index) ?: return@HorizontalCenteredHeroCarousel
@@ -1090,11 +1090,11 @@ fun HomeScreen(
                             Modifier.fillMaxSize()
                               .background(
                                 Brush.verticalGradient(
-                                  colors =
-                                    listOf(
-                                      Color.Transparent,
-                                      Color.Transparent,
-                                      Color.Black.copy(alpha = 0.7f),
+                                  colorStops =
+                                    arrayOf(
+                                      0f to Color.Transparent,
+                                      0.4f to Color.Black.copy(alpha = 0.2f),
+                                      1f to Color.Black.copy(alpha = 0.85f),
                                     ),
                                 ),
                               ),

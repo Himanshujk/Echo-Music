@@ -57,7 +57,6 @@ fun AutoPlaylistButton(
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f),
       )
     }
   }

@@ -109,3 +109,9 @@ Ambient Mode may layer muted Canvas video artwork inside the existing album-art 
 *   **One solid action per row.** In the title row only Like is a solid (`textButtonColor`) button; Download and Dislike are tonal (`textButtonColor.copy(alpha = 0.18f)` container, `textButtonColor` icon) so the hierarchy reads Like > the rest, and the play button stays the primary control.
 *   **Status bar follows what is painted.** For Gradient and Glow backgrounds the icon colour comes from the luminance of the first extracted gradient colour (times 0.8 for the 20% black scrim), never from the raw artwork, which can be bright while the background is dark.
 *   **Bottom control row is named.** `PlayerQueueButton` takes a `label` (queue, sleep timer, lyrics, comments, shuffle, repeat) and exposes `Role.Button` plus `selected = isActive`; the filled-versus-outlined look is the visual state.
+
+## Library and Home
+
+*   **Shortcuts are one scrolling row.** Liked, Downloaded, Exported, Cached, Top, Bottom and Taste Mix are `AutoPlaylistButton` pills in a single horizontally scrolling `Row`, never a 2-column grid, so the user's own playlists begin right below them. A weighted child collapses inside a scrolling row: pills size to their content.
+*   **Empty states say what to do** ("No playlists yet. Tap + to create one, or import from Spotify."). The add button is circular.
+*   **Hero carousel** is 280dp high with a bottom scrim (`0 → 0.2 at 40% → 0.85`) so the title and artist stay readable over any artwork.

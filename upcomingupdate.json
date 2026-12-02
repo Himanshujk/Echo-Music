@@ -32,7 +32,8 @@
     "Echo Connect: every request from a paired device now needs the pairing token, so other devices on the same Wi-Fi can no longer read your synced account, see your queue or control playback; the pairing code is discarded after 5 wrong tries. Update Echo Music Desktop as well, since an older Desktop cannot sync with this version",
     "Spotify import: re-importing or syncing a playlist no longer searches songs it already has, large playlists load their pages in parallel, searches run up to 8 at a time, and a failed search is retried with backoff",
     "Updates: one System update row with the version and last-checked time; What's new now shows the changelog instead of release hashes; the empty Welcome dialog is gone",
-    "Player: status bar icons stay readable on dark gradient backgrounds, Download and Dislike are tonal so Like is the one solid action, and the queue, sleep timer, lyrics, shuffle and repeat buttons announce their name and state to screen readers"
+    "Player: status bar icons stay readable on dark gradient backgrounds, Download and Dislike are tonal so Like is the one solid action, and the queue, sleep timer, lyrics, shuffle and repeat buttons announce their name and state to screen readers",
+    "Library: the shortcut pills scroll in one row so your playlists start higher, the empty state explains how to add one, and the Home carousel is shorter with a stronger title scrim"
   ],
   "contributors": [
     "PurveshShinde"

@@ -1,5 +1,7 @@
 package echo.music.iad1tya.ui.screens.library
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -247,13 +249,15 @@ fun LibraryPlaylistsScreen(
             key = "auto_playlists_grid",
             contentType = CONTENT_TYPE_HEADER,
           ) {
-            FlowRow(
-              maxItemsInEachRow = 2,
+            // One scrolling row, so the user's own playlists start right below it.
+            Row(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+              modifier =
+                Modifier.fillMaxWidth()
+                  .horizontalScroll(rememberScrollState())
+                  .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-              val itemModifier = Modifier.weight(1f)
+              val itemModifier = Modifier
               if (showLiked) {
                 AutoPlaylistButton(
                   title = stringResource(R.string.liked),
@@ -385,13 +389,15 @@ fun LibraryPlaylistsScreen(
             span = { GridItemSpan(maxLineSpan) },
             contentType = CONTENT_TYPE_HEADER,
           ) {
-            FlowRow(
-              maxItemsInEachRow = 2,
+            // One scrolling row, so the user's own playlists start right below it.
+            Row(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+              modifier =
+                Modifier.fillMaxWidth()
+                  .horizontalScroll(rememberScrollState())
+                  .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-              val itemModifier = Modifier.weight(1f)
+              val itemModifier = Modifier
               if (showLiked) {
                 AutoPlaylistButton(
                   title = stringResource(R.string.liked),

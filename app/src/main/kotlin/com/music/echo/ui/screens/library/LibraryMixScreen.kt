@@ -1,5 +1,7 @@
 package echo.music.iad1tya.ui.screens.library
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -301,15 +303,15 @@ fun LibraryMixScreen(
             key = "auto_playlists_grid",
             contentType = CONTENT_TYPE_HEADER,
           ) {
-            FlowRow(
-              maxItemsInEachRow = 2,
+            // One scrolling row, so the user's own playlists start right below it.
+            Row(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
               modifier =
                 Modifier.fillMaxWidth()
+                  .horizontalScroll(rememberScrollState())
                   .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
             ) {
-              val itemModifier = Modifier.weight(1f)
+              val itemModifier = Modifier
               if (showLiked) {
                 AutoPlaylistButton(
                   title = stringResource(R.string.liked),
@@ -587,15 +589,15 @@ fun LibraryMixScreen(
             span = { GridItemSpan(maxLineSpan) },
             contentType = CONTENT_TYPE_HEADER,
           ) {
-            FlowRow(
-              maxItemsInEachRow = 2,
+            // One scrolling row, so the user's own playlists start right below it.
+            Row(
               horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
               modifier =
                 Modifier.fillMaxWidth()
+                  .horizontalScroll(rememberScrollState())
                   .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
             ) {
-              val itemModifier = Modifier.weight(1f)
+              val itemModifier = Modifier
               if (showLiked) {
                 AutoPlaylistButton(
                   title = stringResource(R.string.liked),
