@@ -416,3 +416,23 @@ Spotify authentication is adapted from Vivi Music (`com.music.spotify`):
 - **The 6-digit code is discarded after 5 wrong attempts** (`pairFailures`).
 - **The device that submits the code runs the first `/v1/sync`:** the host only hands over the token in the verify reply, so the host's own sync would race the token being stored.
 - Traffic is still plain HTTP on the LAN; TLS is not implemented.
+
+## In-app updates (own releases)
+
+The updater follows the GitHub releases of `BuildConfig.UPDATE_REPO` (default `Himanshujk/Echo-Music` in
+`app/build.gradle.kts`; override with `-PupdateRepo=owner/name`). `echomusic/updater/UpdateSource.kt`
+builds every URL (latest release, release list, `changelog.json`, fallback APK), so no other file
+hard-codes a repo for updates. Android installs an update only when it is signed with the same key as
+the installed app, so the repo must publish APKs signed with the key of the build that polls it.
+- **Flow:** at startup (Settings > Updates > auto-check, plus the optional notification) and from
+  Settings > Updates, `checkForUpdate` compares the latest release tag with `versionName` (a leading
+  `b`/`v` is stripped; any difference counts as an update), takes the first `.apk` asset whose name
+  does not contain "debug", downloads it and installs it through `FileProvider` + `ACTION_VIEW`.
+  The user taps Install: Android does not allow silent installs for ordinary apps.
+- **Publishing:** bump `versionName`/`versionCode`, commit, push, then `scripts/publish-release.sh`
+  (builds with `scripts/release-local.sh`, attaches the APK and its `.sha256`, tags `v<versionName>` at
+  the pushed commit). It refuses on a dirty tree, an unpushed commit, an existing tag, or when the repo
+  differs from `UPDATE_REPO`.
+- The About, Welcome and Discord links, contributors, the commit-history screen and the Listen Together
+  server list still point at `EchoMusicApp/Echo-Music`: they are not update sources.
+

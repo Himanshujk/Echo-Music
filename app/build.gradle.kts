@@ -54,6 +54,11 @@ android {
     buildConfigField("String", "GH_CLIENT_ID", "\"$githubClientId\"")
     buildConfigField("String", "GH_CLIENT_SECRET", "\"$githubClientSecret\"")
 
+    // GitHub repo whose releases the in-app updater offers. It must publish APKs signed with the
+    // same key as this build: Android refuses an update signed by anyone else.
+    val updateRepo = project.findProperty("updateRepo")?.toString() ?: "Himanshujk/Echo-Music"
+    buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+
     buildConfigField(
       "String",
       "FLOW_NEURO_BASE_URL",

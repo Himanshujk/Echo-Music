@@ -345,7 +345,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "https://github.com/EchoMusicApp/Echo-Music/releases/download/${currentStatus.version}/echomusic.apk"
+                          ?: UpdateSource.apkUrl(currentStatus.version)
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -674,7 +674,7 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/EchoMusicApp/Echo-Music/releases/latest")
+      val url = URL(UpdateSource.latestReleaseApi())
       val json = url.openStream().bufferedReader().use { it.readText() }
       val targetRelease = JSONObject(json)
 
@@ -693,9 +693,7 @@ suspend fun checkForUpdate(
         var imageUrl: String? = null
         try {
           val changelogUrl =
-            URL(
-              "https://github.com/EchoMusicApp/Echo-Music/releases/download/$tagWithPrefix/changelog.json",
-            )
+            URL(UpdateSource.changelogUrl(tagWithPrefix))
           val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
           val changelogData = JSONObject(changelogJson)
 
@@ -814,7 +812,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
     try {
       val cleanCurrent = currentVersion.removePrefix("b").removePrefix("v").trim()
       val releasesJson =
-        openTimedStream("https://api.github.com/repos/EchoMusicApp/Echo-Music/releases")
+        openTimedStream(UpdateSource.releasesApi())
           .bufferedReader()
           .use { it.readText() }
       val releases = JSONArray(releasesJson)
@@ -835,9 +833,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       var description: String? = null
       try {
         val changelogJson =
-          openTimedStream(
-              "https://github.com/EchoMusicApp/Echo-Music/releases/download/$tag/changelog.json",
-            )
+          openTimedStream(UpdateSource.changelogUrl(tag))
             .bufferedReader()
             .use { it.readText() }
         val changelogData = JSONObject(changelogJson)
