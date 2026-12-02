@@ -308,7 +308,9 @@ keep using `gmsImplementation` in `build.gradle.kts` for consistency and in
 case a FOSS flavor is reintroduced later.
 ### Own-signed release (local, macOS)
 
-`scripts/release-local.sh [--install]` builds `assembleUniversalGmsRelease` signed with a
+`scripts/release-local.sh [--install]` builds `assembleUniversalFossRelease` (the FOSS flavour:
+no Google Play Services, no Firebase/Crashlytics, no Cast; the GMS flavour still ships the original
+author's `app/google-services.json`, so it is not what gets published) signed with a
 personal key instead of the debug key, verifies the signer, and with `--install` runs
 `adb install -r`. The key is `~/.android/echo-release.keystore` (alias `echo`, outside the
 repo) and its password is the Keychain item `echo-music-release-keystore`; the script links

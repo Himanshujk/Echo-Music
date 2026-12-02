@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build a release APK signed with your own key, and optionally install it.
+# Build a release APK signed with your own key, and optionally install it. It is the FOSS
+# flavour: no Google Play Services, no Firebase or Crashlytics, no Cast.
 #
 #   scripts/release-local.sh             build and verify the signature
 #   scripts/release-local.sh --install   also `adb install -r` it on the connected device
@@ -16,7 +17,7 @@ keystore="${ECHO_RELEASE_KEYSTORE:-$HOME/.android/echo-release.keystore}"
 alias_name="${ECHO_RELEASE_KEY_ALIAS:-echo}"
 keychain_item="${ECHO_RELEASE_KEYCHAIN_ITEM:-echo-music-release-keystore}"
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
-apk="app/build/outputs/apk/universalGms/release/app-universal-gms-release.apk"
+apk="app/build/outputs/apk/universalFoss/release/app-universal-foss-release.apk"
 
 [ -f "$keystore" ] || { echo "release-local: no keystore at $keystore" >&2; exit 1; }
 if [ -z "${JAVA_HOME:-}" ] && command -v brew >/dev/null; then
@@ -32,7 +33,7 @@ export STORE_PASSWORD KEY_PASSWORD="$STORE_PASSWORD" KEY_ALIAS="$alias_name"
 mkdir -p app/keystore
 ln -sf "$keystore" app/keystore/release.keystore
 
-./gradlew --console=plain :app:assembleUniversalGmsRelease
+./gradlew --console=plain :app:assembleUniversalFossRelease
 
 apksigner="$(ls "$sdk"/build-tools/*/apksigner | tail -1)"
 echo

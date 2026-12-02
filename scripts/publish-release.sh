@@ -38,7 +38,7 @@ fi
 
 scripts/release-local.sh
 
-apk="app/build/outputs/apk/universalGms/release/app-universal-gms-release.apk"
+apk="app/build/outputs/apk/universalFoss/release/app-universal-foss-release.apk"
 sha="$(shasum -a 256 "$apk" | cut -d' ' -f1)"
 sdk="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 apksigner="$(ls "$sdk"/build-tools/*/apksigner | tail -1)"

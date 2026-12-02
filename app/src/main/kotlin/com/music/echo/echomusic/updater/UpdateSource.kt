@@ -24,7 +24,7 @@ internal object UpdateSource {
     "https://github.com/$repo/releases/latest"
 
   /** The asset `scripts/release-local.sh` builds and `scripts/publish-release.sh` uploads. */
-  const val APK_ASSET = "app-universal-gms-release.apk"
+  const val APK_ASSET = "app-universal-foss-release.apk"
 
   fun apkUrl(tag: String, repo: String = BuildConfig.UPDATE_REPO) =
     "https://github.com/$repo/releases/download/$tag/$APK_ASSET"

@@ -37,7 +37,8 @@
     "Search: genre tiles share one theme tint instead of a rainbow; the top bar no longer pulses a ring around the settings gear",
     "Accessibility: back, close, search, overflow, previous/next and history buttons now have names for screen readers",
     "Updates: the Update button in the update-available popup and the update notification now open the in-app updater instead of the GitHub releases page",
-    "Updates: Check for updates no longer fails when GitHub's API is rate limited; it falls back to the release page and shows the real reason when a check does fail"
+    "Updates: Check for updates no longer fails when GitHub's API is rate limited; it falls back to the release page and shows the real reason when a check does fail",
+    "Releases are now built from the FOSS flavour (no Google Play Services, Firebase or Cast), so the app no longer reports analytics or crashes to the original author's Firebase project"
   ],
   "contributors": [
     "PurveshShinde"
