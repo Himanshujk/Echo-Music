@@ -90,6 +90,15 @@ class InnerTube {
             ),
           )
 
+          // OkHttp runs at most 5 calls per host by default, so bulk work (playlist imports)
+          // never really ran in parallel against music.youtube.com.
+          dispatcher(
+            okhttp3.Dispatcher().apply {
+              maxRequests = 64
+              maxRequestsPerHost = 16
+            },
+          )
+
           // Timeout configurations
           connectTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
           readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)

@@ -176,6 +176,33 @@ object SpotifyMapper {
     return titleScore * 0.45 + artistScore * 0.35 + durationScore * 0.20
   }
 
+  /**
+   * Scores two pre-computed tracks against each other. Touches no shared cache, so it is safe to
+   * call from many threads and cheap enough to run thousands of times (see the playlist importer).
+   */
+  fun matchScorePair(
+    spotify: PrecomputedTrack,
+    candidate: PrecomputedTrack,
+    candidateDurationSec: Int?,
+  ): Double {
+    val titleScore =
+      bigramSimilarity(
+        spotify.normalizedTitle,
+        spotify.titleBigrams,
+        candidate.normalizedTitle,
+        candidate.titleBigrams,
+      )
+    val artistScore =
+      bigramSimilarity(
+        spotify.normalizedArtist,
+        spotify.artistBigrams,
+        candidate.normalizedArtist,
+        candidate.artistBigrams,
+      )
+    return titleScore * 0.45 + artistScore * 0.35 +
+      durationScore(spotify.durationMs, candidateDurationSec) * 0.20
+  }
+
   /** Threshold above which we consider a match good enough to skip remaining candidates. */
   fun earlyExitThreshold(): Double = EARLY_EXIT_THRESHOLD
 

@@ -24,6 +24,7 @@ import echo.music.iad1tya.constants.SpotifySpDcKey
 import echo.music.iad1tya.constants.SpotifySpKeyKey
 import echo.music.iad1tya.db.MusicDatabase
 import echo.music.iad1tya.db.entities.PlaylistEntity
+import echo.music.iad1tya.db.entities.PlaylistSong
 import echo.music.iad1tya.db.entities.PlaylistSongMap
 import echo.music.iad1tya.models.MediaMetadata
 import echo.music.iad1tya.models.toMediaMetadata
@@ -44,6 +45,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -247,6 +249,7 @@ constructor(
             sourceCount = sources.size,
             sourceTitle = source.title,
             tracks = tracks,
+            existing = database.playlistSongs(source.localPlaylistId).first(),
             onProgress = onProgress,
           )
 
@@ -292,33 +295,16 @@ constructor(
       timber.log.Timber.d("SyncPlaylist: Fetched ${remoteTracks.size} tracks from Spotify")
       val existingSongs = database.playlistSongs(localPlaylistId).first()
 
-      val finalTracks = ArrayList<MediaMetadata>()
-
-      for ((index, track) in remoteTracks.withIndex()) {
-        val existing = existingSongs.find {
-          SpotifyMapper.matchScore(
-            spotifyTitle = track.name,
-            spotifyArtist = track.artists.joinToString(" ") { it.name },
-            spotifyDurationMs = track.durationMs,
-            candidateTitle = it.song.song.title,
-            candidateArtist = it.song.artists.joinToString(" ") { it.name },
-            candidateDurationSec = it.song.song.duration,
-          ) > 80.0
-        }
-
-        if (existing != null) {
-          finalTracks.add(existing.song.toMediaMetadata())
-        } else {
-          timber.log.Timber.d("SyncPlaylist: Searching for new track ${track.name}")
-          val matched = matchTrack(track, index)
-          if (matched != null) {
-            timber.log.Timber.d("SyncPlaylist: Found match for ${track.name}")
-            finalTracks.add(matched.metadata)
-          } else {
-            timber.log.Timber.e("SyncPlaylist: Failed to find match for ${track.name}")
-          }
-        }
-      }
+      val finalTracks =
+        matchTracks(
+            sourceIndex = 0,
+            sourceCount = 1,
+            sourceTitle = source.title,
+            tracks = remoteTracks,
+            existing = existingSongs,
+            onProgress = {},
+          )
+          .map { it.metadata }
 
       timber.log.Timber.d("SyncPlaylist: Final tracks count: ${finalTracks.size}")
       mirrorPlaylist(source, finalTracks)
@@ -426,46 +412,35 @@ constructor(
       null
     }
 
+  /** The first page tells us the total; the rest are fetched in parallel, in order. */
   private suspend fun fetchAllTracks(source: SpotifyImportSource): List<SpotifyTrack> {
-    val tracks = ArrayList<SpotifyTrack>()
-    var offset = 0
-    val limit = 50
+    val limit = if (source is SpotifyImportSource.Playlist) PLAYLIST_PAGE_SIZE else LIKED_PAGE_SIZE
 
-    while (true) {
-      val page =
-        when (source) {
-          is SpotifyImportSource.LikedSongs -> {
-            val paging = spotifyCallWithTokenRetry {
-              Spotify.likedSongs(limit = limit, offset = offset).getOrThrow()
-            }
-            SpotifyTrackPage(
-              items = paging.items.map { it.track },
-              total = paging.total,
-            )
+    suspend fun page(offset: Int): SpotifyTrackPage =
+      when (source) {
+        is SpotifyImportSource.LikedSongs -> {
+          val paging = spotifyCallWithTokenRetry {
+            Spotify.likedSongs(limit = limit, offset = offset).getOrThrow()
           }
-          is SpotifyImportSource.Playlist -> {
-            val paging = spotifyCallWithTokenRetry {
-              Spotify.playlistTracks(
-                  playlistId = source.spotifyId,
-                  limit = limit,
-                  offset = offset,
-                )
-                .getOrThrow()
-            }
-            SpotifyTrackPage(
-              items = paging.items.mapNotNull { it.track },
-              total = paging.total,
-            )
-          }
+          SpotifyTrackPage(items = paging.items.map { it.track }, total = paging.total)
         }
+        is SpotifyImportSource.Playlist -> {
+          val paging = spotifyCallWithTokenRetry {
+            Spotify.playlistTracks(playlistId = source.spotifyId, limit = limit, offset = offset)
+              .getOrThrow()
+          }
+          SpotifyTrackPage(items = paging.items.mapNotNull { it.track }, total = paging.total)
+        }
+      }
 
-      if (page.items.isEmpty()) break
-      tracks += page.items.filter { it.name.isNotBlank() }
-      offset += page.items.size
-      if (offset >= page.total || page.items.size < limit) break
+    val first = page(0)
+    val rest = coroutineScope {
+      val semaphore = Semaphore(MAX_CONCURRENT_PAGES)
+      (limit until first.total step limit)
+        .map { offset -> async { semaphore.withPermit { page(offset) } } }
+        .awaitAll()
     }
-
-    return tracks
+    return (listOf(first) + rest).flatMap { it.items }.filter { it.name.isNotBlank() }
   }
 
   /**
@@ -506,8 +481,10 @@ constructor(
     sourceCount: Int,
     sourceTitle: String,
     tracks: List<SpotifyTrack>,
+    existing: List<PlaylistSong> = emptyList(),
     onProgress: (SpotifyImportProgressUi) -> Unit,
   ): List<MatchedTrack> = coroutineScope {
+    val existingIndex = mapperMutex.withLock { ExistingIndex(existing) }
     val semaphore = Semaphore(MAX_CONCURRENT_MATCHES)
     val completed = AtomicInteger(0)
 
@@ -517,7 +494,8 @@ constructor(
           semaphore.withPermit {
             val matched =
               try {
-                matchTrack(track, index)
+                findExisting(track, existingIndex)?.let { MatchedTrack(index, it.song.toMediaMetadata()) }
+                  ?: matchTrack(track, index)
               } catch (error: CancellationException) {
                 throw error
               } catch (error: Throwable) {
@@ -544,21 +522,92 @@ constructor(
       .sortedBy { it.index }
   }
 
+  /**
+   * Songs already in the local playlist, normalized once. Comparing every Spotify track with every
+   * existing song directly is quadratic (a 1000-song playlist is a million comparisons) and the
+   * mapper's small LRU caches would thrash, so entries are bucketed by length: a match needs the
+   * lengths within 10 s to reach [EXISTING_MATCH_SCORE], which makes the prefilter lossless.
+   */
+  private class ExistingIndex(songs: List<PlaylistSong>) {
+    class Entry(
+      val precomputed: SpotifyMapper.PrecomputedTrack,
+      val durationSec: Int?,
+      val song: PlaylistSong,
+    )
+
+    private val byDuration = HashMap<Int, MutableList<Entry>>()
+    private val unknownDuration = ArrayList<Entry>()
+    val isEmpty = songs.isEmpty()
+
+    init {
+      songs.forEach { song ->
+        val duration = song.song.song.duration.takeIf { it > 0 }
+        val entry =
+          Entry(
+            SpotifyMapper.precompute(
+              title = song.song.song.title,
+              artist = song.song.artists.joinToString(" ") { it.name },
+              durationMs = 0,
+            ),
+            duration,
+            song,
+          )
+        if (duration == null) unknownDuration += entry
+        else byDuration.getOrPut(duration) { ArrayList() } += entry
+      }
+    }
+
+    fun candidatesFor(durationMs: Int): Sequence<Entry> =
+      if (durationMs <= 0) {
+        byDuration.values.asSequence().flatten() + unknownDuration
+      } else {
+        val sec = durationMs / 1000
+        (sec - MAX_DURATION_GAP_SEC..sec + MAX_DURATION_GAP_SEC).asSequence()
+          .flatMap { byDuration[it].orEmpty() } + unknownDuration
+      }
+  }
+
+  /** A track already in the local playlist that is clearly the same song, or null. */
+  private suspend fun findExisting(track: SpotifyTrack, index: ExistingIndex): PlaylistSong? {
+    if (index.isEmpty) return null
+    // precompute shares the mapper's non-thread-safe caches; the scoring below does not.
+    val spotify =
+      mapperMutex.withLock {
+        SpotifyMapper.precompute(
+          title = track.name,
+          artist = track.artists.joinToString(" ") { it.name },
+          durationMs = track.durationMs,
+        )
+      }
+    return index
+      .candidatesFor(track.durationMs)
+      .firstOrNull {
+        SpotifyMapper.matchScorePair(spotify, it.precomputed, it.durationSec) >= EXISTING_MATCH_SCORE
+      }
+      ?.song
+  }
+
+  private suspend fun searchSongs(query: String) =
+    YouTube.search(query = query, filter = YouTube.SearchFilter.FILTER_SONG).getOrElse { error ->
+      if (error is CancellationException) throw error
+      null
+    }
+
   private suspend fun matchTrack(
     track: SpotifyTrack,
     index: Int,
   ): MatchedTrack? {
-    val searchResult =
-      YouTube.search(
-          query = SpotifyMapper.buildSearchQuery(track),
-          filter = YouTube.SearchFilter.FILTER_SONG,
-        )
-        .getOrElse { error ->
-          if (error is CancellationException) {
-            throw error
-          }
-          return null
-        }
+    val query = SpotifyMapper.buildSearchQuery(track)
+    var attempt = searchSongs(query)
+    var wait = SEARCH_RETRY_DELAY_MS
+    repeat(SEARCH_RETRIES) {
+      if (attempt == null) {
+        delay(wait)
+        wait *= 3
+        attempt = searchSongs(query)
+      }
+    }
+    val searchResult = attempt ?: return null
     val candidates = searchResult.items.filterIsInstance<SongItem>().distinctBy { it.id }
 
     val best =
@@ -656,7 +705,15 @@ constructor(
   )
 
   companion object {
-    private const val MAX_CONCURRENT_MATCHES = 4
+    private const val MAX_CONCURRENT_MATCHES = 8
+    private const val SEARCH_RETRY_DELAY_MS = 400L
+    private const val SEARCH_RETRIES = 2
+    private const val MAX_DURATION_GAP_SEC = 10
+    private const val MAX_CONCURRENT_PAGES = 4
+    private const val PLAYLIST_PAGE_SIZE = 100
+    private const val LIKED_PAGE_SIZE = 50
+    /** matchScore is 0..1; this is "same title, artist and about the same length". */
+    private const val EXISTING_MATCH_SCORE = 0.9
     private const val MAX_CONCURRENT_SPOTIFY_COUNT_REQUESTS = 4
     private const val TOKEN_EXPIRY_GRACE_MS = 60_000L
     private val PLAYLIST_REFERENCE_REGEX = Regex("""playlist[/:]([A-Za-z0-9]+)""")
