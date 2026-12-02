@@ -105,6 +105,11 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -357,6 +362,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.queue_music,
+            label = stringResource(R.string.queue),
             onClick = { state.expandSoft() },
             isActive = false,
             shape = queueShape,
@@ -370,6 +376,7 @@ fun Queue(
 
           PlayerQueueButton(
             icon = R.drawable.bedtime,
+            label = stringResource(R.string.sleep_timer),
             onClick = {
               if (sleepTimerEnabled) {
                 playerConnection.service.sleepTimer.clear()
@@ -392,6 +399,7 @@ fun Queue(
           if (!isEpisode) {
             PlayerQueueButton(
               icon = R.drawable.lyrics,
+              label = stringResource(R.string.lyrics),
               onClick = { onToggleLyrics() },
               isActive = showInlineLyrics,
               shape = middleShape,
@@ -407,6 +415,7 @@ fun Queue(
           if (showCommentButton) {
             PlayerQueueButton(
               icon = R.drawable.chat_msg,
+              label = stringResource(R.string.comments),
               onClick = { showCommentSheet = true },
               isActive = showCommentSheet,
               shape = middleShape,
@@ -422,6 +431,7 @@ fun Queue(
           val shuffleModeEnabledInside by playerConnection.shuffleModeEnabled.collectAsState()
           PlayerQueueButton(
             icon = R.drawable.shuffle,
+            label = stringResource(R.string.shuffle),
             onClick = { playerConnection.player.shuffleModeEnabled = !shuffleModeEnabledInside },
             isActive = shuffleModeEnabledInside,
             enabled = !isListenTogetherGuest,
@@ -441,6 +451,7 @@ fun Queue(
                 Player.REPEAT_MODE_ONE -> R.drawable.repeat_one
                 else -> R.drawable.repeat
               },
+            label = stringResource(R.string.repeat),
             onClick = { playerConnection.player.toggleRepeatMode() },
             isActive = repeatMode != Player.REPEAT_MODE_OFF,
             enabled = !isListenTogetherGuest,
@@ -1438,6 +1449,7 @@ private fun PlayerQueueButton(
   shape: RoundedCornerShape,
   modifier: Modifier = Modifier,
   text: String? = null,
+  label: String? = null,
   textButtonColor: Color,
   iconButtonColor: Color,
   iconSize: androidx.compose.ui.unit.Dp,
@@ -1463,7 +1475,15 @@ private fun PlayerQueueButton(
         .alpha(alphaFactor)
     }
 
-  Box(modifier = appliedModifier, contentAlignment = Alignment.Center) {
+  Box(
+    modifier =
+      appliedModifier.semantics {
+        role = Role.Button
+        label?.let { contentDescription = it }
+        selected = isActive
+      },
+    contentAlignment = Alignment.Center,
+  ) {
     if (text != null) {
       Text(
         text = text,

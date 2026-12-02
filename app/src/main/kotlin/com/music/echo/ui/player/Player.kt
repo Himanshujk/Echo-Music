@@ -122,6 +122,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -405,13 +406,28 @@ fun BottomSheetPlayer(
   val isKeepScreenOn by rememberPreference(KeepScreenOn, false)
   val keepScreenOn = isPlaying && isKeepScreenOn
 
+  var gradientColors by remember { mutableStateOf<List<Color>>(emptyList()) }
+  val gradientColorsCache = remember { mutableMapOf<String, List<Color>>() }
+
   var isTopLight by remember(mediaMetadata?.id) { mutableStateOf(false) }
 
-  LaunchedEffect(mediaMetadata?.id, playerBackground, useDarkTheme) {
+  LaunchedEffect(mediaMetadata?.id, playerBackground, useDarkTheme, gradientColors) {
     val currentMetadata = mediaMetadata
     if (playerBackground == PlayerBackgroundStyle.DEFAULT) {
       isTopLight = !useDarkTheme
       return@LaunchedEffect
+    }
+    // These two paint the extracted gradient (plus a 20% black scrim), not the artwork, so the
+    // icon colour must follow that colour. Measuring the artwork instead gave dark status-bar
+    // icons on a dark maroon player when the cover itself had a bright top.
+    if (
+      playerBackground == PlayerBackgroundStyle.GRADIENT ||
+        playerBackground == PlayerBackgroundStyle.GLOW_ANIMATED
+    ) {
+      gradientColors.firstOrNull()?.let { top ->
+        isTopLight = top.luminance() * 0.8f > 0.55f
+        return@LaunchedEffect
+      }
     }
     if (currentMetadata == null || currentMetadata.thumbnailUrl == null) {
       isTopLight = false
@@ -621,9 +637,6 @@ fun BottomSheetPlayer(
   }
 
   var lastManualSeekTime by remember { mutableLongStateOf(0L) }
-
-  var gradientColors by remember { mutableStateOf<List<Color>>(emptyList()) }
-  val gradientColorsCache = remember { mutableMapOf<String, List<Color>>() }
 
   // An automix pick is only a last resort to keep playback going when nothing follows. It must not
   // be appended while the queue of a song that just started is still loading: a one-item queue
@@ -2044,8 +2057,8 @@ fun BottomSheetPlayer(
                   shape = shareShape,
                   colors =
                     IconButtonDefaults.filledIconButtonColors(
-                      containerColor = textButtonColor,
-                      contentColor = iconButtonColor,
+                      containerColor = textButtonColor.copy(alpha = 0.18f),
+                      contentColor = textButtonColor,
                     ),
                   modifier = Modifier.size(42.dp),
                 ) {
@@ -2119,9 +2132,9 @@ fun BottomSheetPlayer(
                         containerColor =
                           if (isDisliked)
                             MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
-                          else textButtonColor,
+                          else textButtonColor.copy(alpha = 0.18f),
                         contentColor =
-                          if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                          if (isDisliked) MaterialTheme.colorScheme.error else textButtonColor,
                       ),
                     modifier = Modifier.size(42.dp),
                   ) {
@@ -2131,7 +2144,7 @@ fun BottomSheetPlayer(
                           if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                         ),
                       contentDescription = "Dislike",
-                      tint = if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
+                      tint = if (isDisliked) MaterialTheme.colorScheme.error else textButtonColor,
                       modifier = Modifier.size(22.dp),
                     )
                   }

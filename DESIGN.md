@@ -103,3 +103,9 @@ Vertical swipe discovery, laid out like a Resso-style "For You" page (interactio
 ## Ambient Mode Canvas
 
 Ambient Mode may layer muted Canvas video artwork inside the existing album-art square. Keep the original square size, rounded clipping, and interaction surface unchanged; Canvas is a non-interactive visual layer above the normal album art and follows playback state. The existing glow background remains separate underneath the screen.
+
+## Player
+
+*   **One solid action per row.** In the title row only Like is a solid (`textButtonColor`) button; Download and Dislike are tonal (`textButtonColor.copy(alpha = 0.18f)` container, `textButtonColor` icon) so the hierarchy reads Like > the rest, and the play button stays the primary control.
+*   **Status bar follows what is painted.** For Gradient and Glow backgrounds the icon colour comes from the luminance of the first extracted gradient colour (times 0.8 for the 20% black scrim), never from the raw artwork, which can be bright while the background is dark.
+*   **Bottom control row is named.** `PlayerQueueButton` takes a `label` (queue, sleep timer, lyrics, comments, shuffle, repeat) and exposes `Role.Button` plus `selected = isActive`; the filled-versus-outlined look is the visual state.
