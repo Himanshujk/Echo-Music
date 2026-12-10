@@ -48,7 +48,8 @@
     "Playback: pressing a headset/Bluetooth play button while Echo isn't playing no longer makes Android report \"Echo Music isn't responding\"",
     "Echo Connect: pairing with the desktop app no longer times out when mobile data is on; the phone now announces its Wi-Fi address instead of a cellular, CLAT or VPN one",
     "Spotify import: a song is only matched to a search result whose title resembles the Spotify track and that scores well enough; a song with no good match is skipped instead of being replaced by another song by the same artist",
-    "Spotify playlists: songs you delete from an imported playlist stay deleted when it syncs again"
+    "Spotify playlists: songs you delete from an imported playlist stay deleted when it syncs again",
+    "Updates: fix crash when tapping Install in the in-app updater on the FOSS build (the install permission was stripped); after installing this version once by hand, in-app updates work again"
   ],
   "contributors": [
     "PurveshShinde"
