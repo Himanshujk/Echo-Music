@@ -384,34 +384,6 @@ fun LibraryMixScreen(
             }
           }
 
-          val totalPlaylists = allPlaylists.size
-          item(
-            key = "playlists_header",
-            contentType = CONTENT_TYPE_HEADER,
-          ) {
-            Row(
-              modifier =
-                Modifier.fillMaxWidth()
-                  .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Text(
-                text = stringResource(R.string.filter_playlists),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              if (totalPlaylists > 0) {
-                Text(
-                  text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
-                  style = MaterialTheme.typography.titleSmall,
-                  color = MaterialTheme.colorScheme.secondary,
-                )
-              }
-            }
-          }
-
           item(
             key = "header",
             contentType = CONTENT_TYPE_HEADER,
@@ -667,35 +639,6 @@ fun LibraryMixScreen(
                 onClick = { navController.navigate("generate") },
                 modifier = itemModifier,
               )
-            }
-          }
-
-          val totalPlaylists = allPlaylists.size
-          item(
-            key = "playlists_header",
-            span = { GridItemSpan(maxLineSpan) },
-            contentType = CONTENT_TYPE_HEADER,
-          ) {
-            Row(
-              modifier =
-                Modifier.fillMaxWidth()
-                  .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Text(
-                text = stringResource(R.string.filter_playlists),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-              if (totalPlaylists > 0) {
-                Text(
-                  text = pluralStringResource(R.plurals.n_playlist, totalPlaylists, totalPlaylists),
-                  style = MaterialTheme.typography.titleSmall,
-                  color = MaterialTheme.colorScheme.secondary,
-                )
-              }
             }
           }
 
