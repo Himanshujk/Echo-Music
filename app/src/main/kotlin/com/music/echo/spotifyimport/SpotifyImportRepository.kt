@@ -12,6 +12,7 @@ package echo.music.iad1tya.spotifyimport
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -597,40 +598,78 @@ constructor(
     track: SpotifyTrack,
     index: Int,
   ): MatchedTrack? {
-    val query = SpotifyMapper.buildSearchQuery(track)
-    var attempt = searchSongs(query)
-    var wait = SEARCH_RETRY_DELAY_MS
-    repeat(SEARCH_RETRIES) {
-      if (attempt == null) {
-        delay(wait)
-        wait *= 3
-        attempt = searchSongs(query)
-      }
-    }
-    val searchResult = attempt ?: return null
-    val candidates = searchResult.items.filterIsInstance<SongItem>().distinctBy { it.id }
+    val artists = track.artists.joinToString(" ") { it.name }
+    // "Artist Title" first; the title-first form finds songs the artist-first query buries under
+    // the artist's other hits.
+    val queries =
+      listOf(
+          SpotifyMapper.buildSearchQuery(track),
+          "${track.name} ${track.artists.firstOrNull()?.name.orEmpty()}".trim(),
+        )
+        .distinct()
 
-    val best =
-      mapperMutex.withLock {
-        candidates.maxByOrNull { candidate ->
-          SpotifyMapper.matchScore(
-            spotifyTitle = track.name,
-            spotifyArtist = track.artists.joinToString(" ") { it.name },
-            spotifyDurationMs = track.durationMs,
-            candidateTitle = candidate.title,
-            candidateArtist = candidate.artists.joinToString(" ") { it.name },
-            candidateDurationSec = candidate.duration,
-          )
+    for (query in queries) {
+      var attempt = searchSongs(query)
+      var wait = SEARCH_RETRY_DELAY_MS
+      repeat(SEARCH_RETRIES) {
+        if (attempt == null) {
+          delay(wait)
+          wait *= 3
+          attempt = searchSongs(query)
         }
-      } ?: return null
+      }
+      val candidates = attempt?.items?.filterIsInstance<SongItem>()?.distinctBy { it.id } ?: continue
 
-    return MatchedTrack(index = index, metadata = best.toMediaMetadata())
+      val best =
+        mapperMutex.withLock {
+          candidates
+            .map { candidate ->
+              candidate to
+                SpotifyMapper.matchScore(
+                  spotifyTitle = track.name,
+                  spotifyArtist = artists,
+                  spotifyDurationMs = track.durationMs,
+                  candidateTitle = candidate.title,
+                  candidateArtist = candidate.artists.joinToString(" ") { it.name },
+                  candidateDurationSec = candidate.duration,
+                )
+            }
+            .filter { (candidate, score) ->
+              SpotifyMapper.isAcceptableMatch(
+                titleSimilarity = SpotifyMapper.titleSimilarity(track.name, candidate.title),
+                matchScore = score,
+              )
+            }
+            .maxByOrNull { it.second }
+            ?.first
+        }
+      if (best != null) return MatchedTrack(index = index, metadata = best.toMediaMetadata())
+    }
+    // No acceptable match: leave the track out (counted as failed) rather than import another song.
+    return null
   }
 
   private suspend fun mirrorPlaylist(
     source: SpotifyImportSource,
-    tracks: List<MediaMetadata>,
+    matched: List<MediaMetadata>,
   ) {
+    // Songs the user deleted locally must not come back: anything this mirror wrote last time that
+    // is gone from the playlist now was deleted by the user, so remember it and skip it.
+    val mirroredKey = stringSetPreferencesKey("spotify_mirrored_${source.localPlaylistId}")
+    val removedKey = stringSetPreferencesKey("spotify_removed_${source.localPlaylistId}")
+    val prefs = context.dataStore.data.first()
+    val removed =
+      removedByUser(
+        localIds = database.playlistSongs(source.localPlaylistId).first().map { it.song.song.id }.toSet(),
+        lastMirrored = prefs[mirroredKey].orEmpty(),
+        removedBefore = prefs[removedKey].orEmpty(),
+      )
+    val tracks = matched.filter { it.id !in removed }
+    context.dataStore.edit {
+      it[mirroredKey] = tracks.map { track -> track.id }.toSet()
+      it[removedKey] = removed
+    }
+
     database.withTransaction {
       val existing = getPlaylistById(source.localPlaylistId)
       val now = LocalDateTime.now()
@@ -760,3 +799,13 @@ sealed interface SpotifyImportSource {
     override val type: SpotifyImportSourceType = SpotifyImportSourceType.LIKED_SONGS
   }
 }
+
+/**
+ * Song ids the user deleted from a mirrored playlist: those removed before, plus those the last
+ * mirror wrote that are no longer in the playlist. A song the user put back is not removed.
+ */
+internal fun removedByUser(
+  localIds: Set<String>,
+  lastMirrored: Set<String>,
+  removedBefore: Set<String>,
+): Set<String> = (removedBefore + (lastMirrored - localIds)) - localIds

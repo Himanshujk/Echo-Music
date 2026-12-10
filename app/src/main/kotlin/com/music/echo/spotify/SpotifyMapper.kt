@@ -27,6 +27,9 @@ object SpotifyMapper {
 
   private const val NORM_CACHE_MAX_SIZE = 256
   private const val EARLY_EXIT_THRESHOLD = 0.95
+  // shortcut: untuned guesses, adjust if real imports reject good matches or accept wrong ones.
+  const val MIN_TITLE_SIMILARITY = 0.5
+  const val MIN_MATCH_SCORE = 0.5
 
   /**
    * LRU cache for normalized strings. Avoids re-running 7 regex replacements on the same Spotify
@@ -205,6 +208,13 @@ object SpotifyMapper {
 
   /** Threshold above which we consider a match good enough to skip remaining candidates. */
   fun earlyExitThreshold(): Double = EARLY_EXIT_THRESHOLD
+
+  /**
+   * A candidate may replace a Spotify track only if its title resembles the track's AND the overall
+   * score clears the bar. Without the title gate, "same artist, similar length" alone wins.
+   */
+  fun isAcceptableMatch(titleSimilarity: Double, matchScore: Double): Boolean =
+    titleSimilarity >= MIN_TITLE_SIMILARITY && matchScore >= MIN_MATCH_SCORE
 
   private fun durationScore(spotifyDurationMs: Int, candidateDurationSec: Int?): Double {
     if (candidateDurationSec == null || spotifyDurationMs <= 0) return 0.5

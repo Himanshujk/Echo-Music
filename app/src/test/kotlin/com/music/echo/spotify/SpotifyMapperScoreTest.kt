@@ -48,4 +48,22 @@ class SpotifyMapperScoreTest {
       )
     }
   }
+
+  private fun accepted(title: String, artist: String, durationSec: Int) =
+    SpotifyMapper.isAcceptableMatch(
+      titleSimilarity = SpotifyMapper.titleSimilarity("Blinding Lights", title),
+      matchScore = score(title, artist, durationSec),
+    )
+
+  @Test
+  fun anotherSongBySameArtistIsRejected() {
+    assertTrue(!accepted("Starboy", "The Weeknd", 230))
+    assertTrue(!accepted("Save Your Tears", "The Weeknd", 200))
+  }
+
+  @Test
+  fun theSameSongIsAcceptedEvenWithASuffix() {
+    assertTrue(accepted("Blinding Lights", "The Weeknd", 200))
+    assertTrue(accepted("Blinding Lights (Remastered 2020)", "The Weeknd", 203))
+  }
 }
