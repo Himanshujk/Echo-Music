@@ -43,3 +43,5 @@ PixelMusic-main/
 # Local release signing: the key itself lives outside the repo
 /app/keystore/
 /keystore.jks
+# Rust build artifacts
+rust/target/
